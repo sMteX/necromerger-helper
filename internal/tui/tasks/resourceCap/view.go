@@ -51,9 +51,9 @@ func (m Model) renderLeft() string {
 	b.WriteString(m.renderResourceBar())
 	b.WriteString("\n\n")
 
-	// Shared fields (0–10)
+	// Shared fields
 	b.WriteString(styleSectionHeader.Render("Shared") + "\n")
-	for i := 0; i < fieldSpellSelf; i++ {
+	for i := field(0); i < fieldSpellSelf; i++ {
 		b.WriteString(m.renderField(i))
 		b.WriteString("\n")
 	}
@@ -126,7 +126,7 @@ func (m Model) renderResourceBar() string {
 	return strings.Join(parts, "  ")
 }
 
-func (m Model) renderField(idx int) string {
+func (m Model) renderField(idx field) string {
 	focused := m.focusedPanel == 0 && m.focusedField == idx
 	lbl := fieldLabel(idx, m.activeResource)
 	kind := fieldKindOf(idx)
@@ -183,7 +183,7 @@ func (m Model) renderServOSelector(focused bool) string {
 	return strings.Join(parts, " ") + hint
 }
 
-func (m Model) toggleValueFor(idx int) bool {
+func (m Model) toggleValueFor(idx field) bool {
 	switch idx {
 	case fieldServOUpgraded:
 		return m.servOUpgraded
@@ -209,6 +209,8 @@ func (m Model) toggleValueFor(idx int) bool {
 		}
 	case fieldSkinGood:
 		return m.skinGood
+	case fieldSkinFirework:
+		return m.skinFirework
 	case fieldSkinRoyalty:
 		return m.skinRoyalty
 	}

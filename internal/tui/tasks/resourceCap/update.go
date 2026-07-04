@@ -163,7 +163,7 @@ func (m *Model) moveField(delta int) {
 	if fieldKindOf(m.focusedField) == kindNumeric {
 		m.commitNumericInput()
 	}
-	m.focusedField = (m.focusedField + delta + fieldCount) % fieldCount
+	m.focusedField = (m.focusedField + field(delta) + fieldCount) % fieldCount
 	m.focusInputToField()
 }
 
@@ -212,6 +212,8 @@ func (m *Model) toggleField() {
 		}
 	case fieldSkinGood:
 		m.skinGood = !m.skinGood
+	case fieldSkinFirework:
+		m.skinFirework = !m.skinFirework
 	case fieldSkinRoyalty:
 		m.skinRoyalty = !m.skinRoyalty
 	}

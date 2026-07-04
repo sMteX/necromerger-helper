@@ -43,6 +43,7 @@ type ResourceCapInput struct {
 	BirthdaySkin bool // +5% Slime
 	WitchSkin    bool // +5% Darkness
 	GoodSkin     bool // +2% All
+	FireworkSkin bool // +2% All
 	RoyaltySkin  bool // +5% All
 
 	GoldenBoosts bool // +25% All
@@ -125,6 +126,9 @@ func CalculateResourceCaps(input ResourceCapInput) ResourceCapResult {
 		shared += 0.25
 	}
 	if input.GoodSkin {
+		shared += 0.02
+	}
+	if input.FireworkSkin {
 		shared += 0.02
 	}
 	if input.RoyaltySkin {

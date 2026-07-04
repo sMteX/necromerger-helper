@@ -35,7 +35,7 @@ type Model struct {
 	thresholdIdx int
 
 	// Focused field index within the left panel
-	focusedField int
+	focusedField field
 
 	// Shared toggles / selectors
 	servOResourceIdx int // index into servOResources
@@ -48,6 +48,7 @@ type Model struct {
 	skinBirthday     bool
 	skinWitch        bool
 	skinGood         bool
+	skinFirework     bool
 	skinRoyalty      bool
 	capExp1          int
 	capExp2          int
@@ -131,6 +132,7 @@ func (m Model) buildCalculatorInput() calculator.ResourceCapInput {
 		BirthdaySkin: m.skinBirthday,
 		WitchSkin:    m.skinWitch,
 		GoodSkin:     m.skinGood,
+		FireworkSkin: m.skinFirework,
 		RoyaltySkin:  m.skinRoyalty,
 
 		GoldenBoosts: m.goldenBoosts,
@@ -161,7 +163,7 @@ func (m Model) currentNumericValue() string {
 }
 
 // currentNumericValueFor returns the display string for any numeric field.
-func (m Model) currentNumericValueFor(idx int) string {
+func (m Model) currentNumericValueFor(idx field) string {
 	ri := resourceIdx(m.activeResource)
 	switch idx {
 	case fieldCapExp1:
