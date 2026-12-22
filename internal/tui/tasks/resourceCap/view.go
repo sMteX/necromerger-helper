@@ -88,7 +88,7 @@ func (m Model) renderLeft() string {
 	}
 
 	b.WriteString("\n")
-	b.WriteString(styleLabel.Render("t=threshold  m/s/d=resource  ↑↓=navigate  tab=switch"))
+	b.WriteString(styleLabel.Render("t=threshold  m/s/d=resource  ↑↓=move  tab=switch  esc=menu"))
 
 	return b.String()
 }

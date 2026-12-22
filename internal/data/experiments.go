@@ -173,15 +173,15 @@ var (
 	ExperimentSeasoning2 = models.Experiment{
 		ID: models.ExpSeasoning2, Name: "Seasoning II", Tier: models.TierPost100,
 		Levels: []models.ExperimentLevel{
-			{Level: 1, Cost: 100000, Value: 5, PrevValue: 1},
-			{Level: 2, Cost: 500000, Value: 10, PrevValue: 5},
-			{Level: 3, Cost: 1000000, Value: 15, PrevValue: 10},
-			{Level: 4, Cost: 2000000, Value: 20, PrevValue: 15},
-			{Level: 5, Cost: 3000000, Value: 25, PrevValue: 20},
-			{Level: 6, Cost: 5000000, Value: 30, PrevValue: 25},
-			{Level: 7, Cost: 10000000, Value: 35, PrevValue: 30},
-			{Level: 8, Cost: 20000000, Value: 40, PrevValue: 35},
-			{Level: 9, Cost: 50000000, Value: 50, PrevValue: 40},
+			{Level: 1, Cost: 100000, Value: 10, PrevValue: 1},
+			{Level: 2, Cost: 500000, Value: 20, PrevValue: 10},
+			{Level: 3, Cost: 1000000, Value: 30, PrevValue: 20},
+			{Level: 4, Cost: 2000000, Value: 40, PrevValue: 30},
+			{Level: 5, Cost: 3000000, Value: 50, PrevValue: 40},
+			{Level: 6, Cost: 5000000, Value: 60, PrevValue: 50},
+			{Level: 7, Cost: 10000000, Value: 70, PrevValue: 60},
+			{Level: 8, Cost: 20000000, Value: 80, PrevValue: 70},
+			{Level: 9, Cost: 50000000, Value: 100, PrevValue: 80},
 		},
 	}
 	ExperimentStrength2 = models.Experiment{

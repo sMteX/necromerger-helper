@@ -1,0 +1,32 @@
+# Changelog
+
+Entries are grouped by the game version the data reflects.
+
+## Game 1.82 (December 2026)
+
+### Game data
+- Doubled the Seasoning II experiment values.
+- Added the "Mother's" Legendaries (Singularity, Binary, Tercet) to the prestige planner. Their rune costs are not included.
+- Added the +100% Time Shard bonus for owning one of each Legendary in the other four groups.
+- Renamed the Legendary groups to Lessers, Greaters, Mutants, Aliens and Mother's.
+- Noted the rest of the 1.82 content in `mechanics/` (not implemented).
+
+### App
+- Esc returns to the main menu from every tool.
+- Station efficiency: now opens from the main menu, lists its keys, and says which caps to enter when there are no results.
+
+### Fixes
+- Drop chances of the unhacked Level 5 Lectern.
+- Summary multipliers sometimes showing 1% too low because of rounding.
+- A test that used an "Other" multiplier of 0.
+
+## Game 1.79 (June - July 2026)
+
+- Added the Firework skin (+2% all) to the resource cap calculator.
+- Added the champion farming ("station efficiency") calculator.
+- Fixed experiment costs and the repeated group bonus calculation.
+- Rebuilt the app as a terminal UI with a prestige planner that can save and load plans, replacing the web API.
+
+## Earlier (April 2026)
+
+- First terminal UI: resource cap calculator.

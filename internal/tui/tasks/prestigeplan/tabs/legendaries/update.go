@@ -23,17 +23,17 @@ func (m *Model) handleKeyPress(msg tea.KeyPressMsg) (*Model, tea.Cmd) {
 		})
 	case "down":
 		return m, m.HandleDownKeyFn(func(cursor int) bool {
-			return cursor < int(fieldSoulStalkerPlan) && cursor != int(fieldSoulStalkerHave)
+			return cursor < int(fieldTercetPlan) && cursor != int(fieldTercetHave)
 		})
 	case "tab":
-		if m.Cursor >= int(fieldLichHave) && m.Cursor <= int(fieldSoulStalkerHave) {
+		if m.Cursor >= int(fieldLichHave) && m.Cursor <= int(fieldTercetHave) {
 			m.CurrentInput().Blur()
 			m.Cursor += int(fieldLichPlan) - int(fieldLichHave)
 			return m, m.CurrentInput().Focus()
 		}
 		return m, nil
 	case "shift+tab":
-		if m.Cursor >= int(fieldLichPlan) && m.Cursor <= int(fieldSoulStalkerPlan) {
+		if m.Cursor >= int(fieldLichPlan) && m.Cursor <= int(fieldTercetPlan) {
 			m.CurrentInput().Blur()
 			m.Cursor -= int(fieldLichPlan) - int(fieldLichHave)
 			return m, m.CurrentInput().Focus()
@@ -55,7 +55,7 @@ func (m *Model) handleKeyPress(msg tea.KeyPressMsg) (*Model, tea.Cmd) {
 
 func (m *Model) parseFieldValues(i fieldIndex, value string) {
 	legendary := legendaryIdByFieldIndex[i]
-	if i >= fieldLichHave && i <= fieldSoulStalkerHave {
+	if i >= fieldLichHave && i <= fieldTercetHave {
 		if v, err := strconv.Atoi(value); err == nil {
 			m.PossessedLegendaries[legendary] = v
 		}

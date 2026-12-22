@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"github.com/sMteX/necromerger-helper/internal/tui/shared"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/resourceCap"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/stationefficiency"
@@ -22,8 +23,8 @@ type AppModel struct {
 	cursor      int
 	currentTask *taskType
 
-	resourceCapModel  resourceCap.Model
-	prestigePlanModel *prestigeplan.Model
+	resourceCapModel       resourceCap.Model
+	prestigePlanModel      *prestigeplan.Model
 	stationEfficiencyModel *stationefficiency.Model
 }
 
@@ -35,6 +36,14 @@ func (m *AppModel) Init() tea.Cmd {
 }
 
 func (m *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		// Kept up to date even inside a task, for the menu and the next task.
+		m.windowWidth, m.windowHeight = msg.Width, msg.Height
+	case shared.BackToMenuMsg:
+		m.currentTask = nil
+		return m, nil
+	}
 	if m.currentTask == nil {
 		return m.handleUpdateMainMenu(msg)
 	}

@@ -135,7 +135,7 @@
 | Level 2 (hacked) | 1000 | Skeleton L2 part (10%) | Shade L2 part (90%) |                       |                       |
 | Level 3          | 1000 | Skeleton L2 part (30%) | Shade L2 part (50%) | Banshee L1 part (20%) |                       |
 | Level 4          | 1250 | Skeleton L2 part (20%) | Shade L2 part (40%) | Banshee L1 part (30%) | Banshee L2 part (10%) |
-| Level 5          | 1500 | Skeleton L2 part (10%) | Shade L2 part (30%) | Banshee L1 part (40%) | Banshee L2 part (40%) |
+| Level 5          | 1500 | Skeleton L2 part (10%) | Shade L2 part (30%) | Banshee L1 part (40%) | Banshee L2 part (20%) |
 | Level 5 (hacked) | 2500 | Skeleton L2 part (10%) | Shade L2 part (20%) | Banshee L2 part (70%) |                       |
 
 ### Fridge (costs Slime)

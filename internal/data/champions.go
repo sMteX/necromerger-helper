@@ -259,7 +259,7 @@ var SummoningStations = []models.SummoningStation{
 				{CreatureID: models.CreatureSkeleton, PartLevel: models.PartLevelTwo, Probability: 0.10},
 				{CreatureID: models.CreatureShade, PartLevel: models.PartLevelTwo, Probability: 0.30},
 				{CreatureID: models.CreatureBanshee, PartLevel: models.PartLevelOne, Probability: 0.40},
-				{CreatureID: models.CreatureBanshee, PartLevel: models.PartLevelTwo, Probability: 0.40},
+				{CreatureID: models.CreatureBanshee, PartLevel: models.PartLevelTwo, Probability: 0.20},
 			}},
 			{Level: 5, Hacked: true, Cost: 2500, Drops: []models.StationDrop{
 				{CreatureID: models.CreatureSkeleton, PartLevel: models.PartLevelTwo, Probability: 0.10},

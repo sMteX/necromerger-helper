@@ -72,20 +72,42 @@ This document serves as a knowledge base for the game mechanics and planning log
 ### Legendaries
 - here are again the individual legendaries and how they are created:
 - legendaries:
-  - `Group 1`:
+  - `Group 1` "Lessers":
     - `Lich` - created by merging 2x Level 5 `Grave`, gives back 1x Level 1 `Grave` 
     - `Gorgon` - created by merging 2x Level 5 `Supply Cupboard`, gives back 1x Level 1 `Supply Cupboard`
     - `Harpy` - created by merging 2x Level 5 `Altar`, gives back 1x Level 1 `Altar`
-  - `Group 2`:
+  - `Group 2` "Greaters":
     - `Reaper` - created by merging 2x Level 5 `Lectern`, gives back 1x Level 1 `Lectern`
     - `Cyclops` - created by merging 2x Level 5 `Fridge`, gives back 1x Level 1 `Fridge`
     - `Archdemon` - created by merging 2x Level 5 `Portal`, gives back 1x Level 1 `Portal`
-  - `Group 3`:
+  - `Group 3` "Mutants":
     - `The Cursed` - created by merging `Lich` and `Reaper`, **doesn't give back anything**
     - `The Colossus` - created by merging `Gorgon` and `Cyclops`, **doesn't give back anything**
     - `The Infernal` - created by merging `Harpy` and `Archdemon`, **doesn't give back anything**
-  - `Group 4`:
+  - `Group 4` "Aliens":
     - `Robo Chicken` - created by merging 2x Level 5 `Foul Chicken`, **doesn't give back anything**
     - `Shield Bot` - created by merging 2x Level 5 `Crashed Saucer`, gives back 1x Level 1 `Crashed Saucer`
     - `Soul Grinder` - created by merging 2x Level 5 `Soul Grinder`, gives back 1x Level 1 `Soul Grinder`
 - from this, you can deduce the individual cost of these legendaries
+
+## Resource cap targets
+- some Feats ask for a combined Mana + Slime + Darkness cap, with a larger threshold each time (the app offers 200k, 400k, 600k and 800k)
+- the default split of roughly 69% / 17% / 14% comes from a community spreadsheet; it is not a game rule, but works well enough
+
+## Champion farming
+- some hacked Level 5 stations are less efficient than unhacked ones, which appears to be intended
+
+## Version 1.82 additions (late game, not implemented in the app)
+Taken from the community wiki (necromerger.wiki.gg) in December 2026, not checked in game.
+
+- **Seasoning Experiment II** effect doubled (implemented)
+- **Lvl 100-500:** Cravings now come every 50 levels, Devourer Food requirements scale faster every 50 levels, Runelings can go into the Cage, Meteor can go into the Crate
+- **Totems** summon a Legendary you have already unlocked, up to its limit
+    - `Lesser Totem` - Lich, Gorgon or Harpy
+    - `Greater Totem` - Reaper, Cyclops or Archdemon
+    - `Alien Totem` - Robo Chicken, Shield Bot or Soul Stalker
+    - sources: Feat tasks, Gid the Good, the Shop, and The Merchant (Lesser Totem only)
+- **Lvl 500+:** 8 new Feat tiers
+    - `2D Printer` (after Tier 33 Feats) - 900 Poison + 900 Ice Runes
+    - `Gravity Disruptor` (after Tier 36 Feats) - 200 Cosmic Runes; merged with a Level 2 Prism it makes a Floating Prism
+- **Group 5 "Mother's" Legendaries** (`Singularity`, `Binary`, `Tercet`) unlocked through Feats, see [PRESTIGE.md](./PRESTIGE.md). Their Time Shard bonuses are implemented, their rune costs are not

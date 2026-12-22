@@ -17,10 +17,11 @@ const (
 type LegendaryGroup int
 
 const (
-	Group1 LegendaryGroup = iota + 1
-	Group2
-	Group3
-	Group4
+	GroupLessers LegendaryGroup = iota + 1
+	GroupGreaters
+	GroupMutants
+	GroupAliens
+	GroupMothers
 )
 
 type LegendaryID string
@@ -38,6 +39,9 @@ const (
 	RoboChicken LegendaryID = "robo_chicken"
 	ShieldBot   LegendaryID = "shield_bot"
 	SoulStalker LegendaryID = "soul_stalker"
+	Singularity LegendaryID = "singularity"
+	Binary      LegendaryID = "binary"
+	Tercet      LegendaryID = "tercet"
 )
 
 type Legendary struct {
@@ -131,7 +135,7 @@ type LegendaryRecipe struct {
 	StationID StationID
 	Levels    int
 	ReturnsL1 bool
-	Requires  []LegendaryID // For Group 3
+	Requires  []LegendaryID // For Mutants
 }
 
 type RuneCosts map[RuneType]int

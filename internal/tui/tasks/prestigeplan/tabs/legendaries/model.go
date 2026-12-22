@@ -16,11 +16,11 @@ import (
 func (m *Model) LoadFrom(plan models.Plan) {
 	m.LegendaryCounts = plan.LegendaryCounts
 	m.PossessedLegendaries = plan.PossessedLegendaries
-	for i := fieldLichHave; i <= fieldSoulStalkerHave; i++ {
+	for i := fieldLichHave; i <= fieldTercetHave; i++ {
 		id := legendaryIdByFieldIndex[i]
 		m.Fields[i].Input.SetValue(strconv.Itoa(plan.PossessedLegendaries[id]))
 	}
-	for i := fieldLichPlan; i <= fieldSoulStalkerPlan; i++ {
+	for i := fieldLichPlan; i <= fieldTercetPlan; i++ {
 		id := legendaryIdByFieldIndex[i]
 		m.Fields[i].Input.SetValue(strconv.Itoa(plan.LegendaryCounts[id]))
 	}
@@ -49,6 +49,9 @@ var legendaryIdByFieldIndex = map[fieldIndex]models.LegendaryID{
 	fieldRoboChickenHave: models.RoboChicken,
 	fieldShieldBotHave:   models.ShieldBot,
 	fieldSoulStalkerHave: models.SoulStalker,
+	fieldSingularityHave: models.Singularity,
+	fieldBinaryHave:      models.Binary,
+	fieldTercetHave:      models.Tercet,
 
 	fieldLichPlan:        models.Lich,
 	fieldGorgonPlan:      models.Gorgon,
@@ -62,6 +65,9 @@ var legendaryIdByFieldIndex = map[fieldIndex]models.LegendaryID{
 	fieldRoboChickenPlan: models.RoboChicken,
 	fieldShieldBotPlan:   models.ShieldBot,
 	fieldSoulStalkerPlan: models.SoulStalker,
+	fieldSingularityPlan: models.Singularity,
+	fieldBinaryPlan:      models.Binary,
+	fieldTercetPlan:      models.Tercet,
 }
 
 func NewModel(resultPtr *calculator.PrestigePlanResult) *Model {
@@ -85,8 +91,11 @@ func NewModel(resultPtr *calculator.PrestigePlanResult) *Model {
 		models.RoboChicken: {0, 4},
 		models.ShieldBot:   {0, 4},
 		models.SoulStalker: {0, 35},
+		models.Singularity: {0, 1},
+		models.Binary:      {0, 1},
+		models.Tercet:      {0, 1},
 	}
-	for i := fieldLichHave; i <= fieldSoulStalkerHave; i++ {
+	for i := fieldLichHave; i <= fieldTercetHave; i++ {
 		legendary := data.LegendariesById[legendaryIdByFieldIndex[i]]
 		limits := legendaryCountLimits[legendary.ID]
 		m.Fields[i] = shared.InputField{
@@ -98,7 +107,7 @@ func NewModel(resultPtr *calculator.PrestigePlanResult) *Model {
 			Validate:       shared.InputValidationIntInRange(limits[0], limits[1]),
 		}
 	}
-	for i := fieldLichPlan; i <= fieldSoulStalkerPlan; i++ {
+	for i := fieldLichPlan; i <= fieldTercetPlan; i++ {
 		legendary := data.LegendariesById[legendaryIdByFieldIndex[i]]
 		limits := legendaryCountLimits[legendary.ID]
 		m.Fields[i] = shared.InputField{
@@ -130,6 +139,9 @@ const (
 	fieldRoboChickenHave
 	fieldShieldBotHave
 	fieldSoulStalkerHave
+	fieldSingularityHave
+	fieldBinaryHave
+	fieldTercetHave
 	fieldLichPlan
 	fieldGorgonPlan
 	fieldHarpyPlan
@@ -142,5 +154,8 @@ const (
 	fieldRoboChickenPlan
 	fieldShieldBotPlan
 	fieldSoulStalkerPlan
+	fieldSingularityPlan
+	fieldBinaryPlan
+	fieldTercetPlan
 	fieldIndexCount
 )

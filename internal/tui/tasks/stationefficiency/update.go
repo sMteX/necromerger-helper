@@ -5,6 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/sMteX/necromerger-helper/internal/models"
+	"github.com/sMteX/necromerger-helper/internal/tui/shared"
 )
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -23,6 +24,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
+		case "esc":
+			// blurred so that the next WindowSizeMsg focuses it again
+			m.CurrentInput().Blur()
+			return m, shared.BackToMenu
 		default:
 			return m.handleKeyPress(msg)
 		}

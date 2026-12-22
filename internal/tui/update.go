@@ -27,6 +27,8 @@ func (m *AppModel) handleUpdateMainMenu(msg tea.Msg) (tea.Model, tea.Cmd) {
 				t = taskResourceCap
 			case taskPrestigePlan:
 				t = taskPrestigePlan
+			case taskStationEfficiency:
+				t = taskStationEfficiency
 			}
 			m.currentTask = &t
 			// The submodel needs a WindowSizeMsg to initialize its layout, but bubbletea

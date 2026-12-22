@@ -20,6 +20,7 @@ type PrestigePlanResult struct {
 
 	LegendaryBonuses      map[models.LegendaryID]float64
 	LegendaryGroupBonuses map[models.LegendaryGroup]float64
+	AllLegendariesBonus   float64
 
 	RuneTotal  models.RuneCosts
 	RuneNeeded models.RuneCosts
@@ -30,7 +31,7 @@ func Calculate(plan models.Plan) PrestigePlanResult {
 	featMultiplier := 1.0 + float64(plan.FeatTiers)*0.10
 	legMultiplier, legBonuses, groupBonuses := calculateLegendBreakdown(plan)
 
-	totalShards := int(math.Floor(float64(baseShards)*featMultiplier*legMultiplier*plan.OtherMultiplier)) + plan.LeftoverShards
+	totalShards := floorShards(float64(baseShards)*featMultiplier*legMultiplier*plan.OtherMultiplier) + plan.LeftoverShards
 	expCost := CalculateExperimentCost(plan)
 	runeTotal, runeNeeded := CalculateTotalRunes(plan)
 
@@ -45,6 +46,7 @@ func Calculate(plan models.Plan) PrestigePlanResult {
 		NetShards:             totalShards - expCost,
 		LegendaryBonuses:      legBonuses,
 		LegendaryGroupBonuses: groupBonuses,
+		AllLegendariesBonus:   allLegendariesBonus(plan),
 		RuneTotal:             runeTotal,
 		RuneNeeded:            runeNeeded,
 	}
@@ -58,7 +60,12 @@ func CalculateTimeShards(plan models.Plan) int {
 	featMultiplier := 1.0 + (float64(plan.FeatTiers) * 0.10)
 	legMultiplier := CalculateLegendMultiplier(plan)
 	total := float64(base) * featMultiplier * legMultiplier * plan.OtherMultiplier
-	return int(math.Floor(total)) + plan.LeftoverShards
+	return floorShards(total) + plan.LeftoverShards
+}
+
+// floorShards rounds down, tolerating float error such as 104999.99999999999.
+func floorShards(v float64) int {
+	return int(math.Floor(v + 1e-6))
 }
 
 func CalculateLegendMultiplier(plan models.Plan) float64 {
@@ -72,7 +79,7 @@ func calculateLegendBreakdown(plan models.Plan) (multiplier float64, legBonuses 
 
 	totalBonus := 0.0
 	groupMinCounts := make(map[models.LegendaryGroup]int)
-	for _, g := range []models.LegendaryGroup{models.Group1, models.Group2, models.Group3, models.Group4} {
+	for _, g := range []models.LegendaryGroup{models.GroupLessers, models.GroupGreaters, models.GroupMutants, models.GroupAliens, models.GroupMothers} {
 		groupMinCounts[g] = math.MaxInt32
 	}
 
@@ -96,18 +103,18 @@ func calculateLegendBreakdown(plan models.Plan) (multiplier float64, legBonuses 
 	}
 
 	groupBonusRates := map[models.LegendaryGroup]float64{
-		models.Group1: 0.20, models.Group2: 0.40, models.Group3: 0.80, models.Group4: 0.60,
+		models.GroupLessers: 0.20, models.GroupGreaters: 0.40, models.GroupMutants: 0.80, models.GroupAliens: 0.60, models.GroupMothers: 1.00,
 	}
 
-	for _, group := range []models.LegendaryGroup{models.Group1, models.Group2, models.Group3, models.Group4} {
+	for _, group := range []models.LegendaryGroup{models.GroupLessers, models.GroupGreaters, models.GroupMutants, models.GroupAliens, models.GroupMothers} {
 		minCount := groupMinCounts[group]
 		if minCount == math.MaxInt32 || minCount == 0 {
 			continue
 		}
 		allowedClaims := plan.GroupBonusCount
 		var claims int
-		if group == models.Group3 {
-			// Group 3 legendaries can only be claimed once, regardless of the group hack
+		if group == models.GroupMutants || group == models.GroupMothers {
+			// Unique legendaries: claimed once, regardless of the group hack
 			claims = 1
 		} else {
 			claims = int(math.Min(float64(minCount), float64(allowedClaims)))
@@ -117,6 +124,19 @@ func calculateLegendBreakdown(plan models.Plan) (multiplier float64, legBonuses 
 		totalBonus += gb
 	}
 
+	totalBonus += allLegendariesBonus(plan)
+
 	multiplier = 1.0 + totalBonus
 	return
+}
+
+// allLegendariesBonus is the one-time boost for owning at least one of each
+// Legendary in Groups 1-4.
+func allLegendariesBonus(plan models.Plan) float64 {
+	for _, leg := range data.Legendaries {
+		if leg.Group != models.GroupMothers && plan.LegendaryCounts[leg.ID] < 1 {
+			return 0
+		}
+	}
+	return 1.0
 }

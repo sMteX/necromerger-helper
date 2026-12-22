@@ -3,9 +3,11 @@ package stationefficiency
 import (
 	"fmt"
 	"image/color"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/sMteX/necromerger-helper/internal/calculator"
 	"github.com/sMteX/necromerger-helper/internal/models"
 	"github.com/sMteX/necromerger-helper/internal/tui/shared"
 )
@@ -16,7 +18,14 @@ func (m *Model) View() tea.View {
 	// elements with more or less fixed size - will be subtracted from the available space to figure out the main content
 	header := shared.Styles.Header.Render("Station efficiency")
 
-	mainContentHeight := m.windowHeight - lipgloss.Height(header) - fh
+	help := shared.RenderHelp([]string{
+		shared.Styles.Help.Render("↑ / ↓  change field"),
+		shared.Styles.Help.Render("← / →  change champion"),
+		lipgloss.NewStyle().Foreground(shared.Colors.Good).Render("green") + shared.Styles.Help.Render(" level = hacked"),
+		shared.Styles.Help.Render("esc  main menu"),
+		shared.Styles.Help.Render("q / ctrl+c  exit"),
+	}, m.windowWidth-fw)
+	mainContentHeight := m.windowHeight - lipgloss.Height(header) - lipgloss.Height(help) - fh
 	// empirically chosen
 	inputPanelWidth := 38
 
@@ -27,6 +36,7 @@ func (m *Model) View() tea.View {
 			// TODO: min main content size
 			m.renderOutputs(m.windowWidth-fw-inputPanelWidth, mainContentHeight),
 		),
+		help,
 	)
 	content = shared.Styles.MainContainer.
 		Width(m.windowWidth).
@@ -105,7 +115,24 @@ func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
 			))
 		}
 	}
+	if len(lines) == 0 {
+		lines = append(lines, m.renderEmptyHint())
+	}
 	return shared.Styles.SubContainer.Width(maxWidth).Height(maxHeight).Render(
 		lipgloss.JoinVertical(lipgloss.Left, lines...),
 	)
+}
+
+// renderEmptyHint says which caps are needed before there is anything to rank.
+func (m *Model) renderEmptyHint() string {
+	var names []string
+	for _, r := range calculator.RelevantResources(m.selectedChampion) {
+		name := strings.ToUpper(string(r[:1])) + string(r[1:])
+		names = append(names, lipgloss.NewStyle().Foreground(resourceToColorMap[r]).Render(name))
+	}
+	list := names[len(names)-1]
+	if len(names) > 1 {
+		list = strings.Join(names[:len(names)-1], ", ") + " or " + list
+	}
+	return fmt.Sprintf("Enter your %s cap to see results for the %s.", list, m.selectedChampion)
 }

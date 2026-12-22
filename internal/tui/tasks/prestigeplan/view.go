@@ -107,9 +107,9 @@ func (m *Model) renderSummary(summaryWidth, summaryHeight int) string {
 	values := [][]string{
 		{"Base", shared.FormatNumberLong(m.result.BaseShards)},
 		{"Leftovers", shared.FormatNumberLong(m.result.LeftoverShards)},
-		{"× Feats", fmt.Sprintf("+%.0f%%", math.Floor(m.result.FeatMultiplier*100))},
-		{"× Leggos", fmt.Sprintf("+%.0f%%", math.Floor(m.result.LegendMultiplier*100))},
-		{"× Others", fmt.Sprintf("+%.0f%%", math.Floor(m.result.OtherMultiplier*100))},
+		{"× Feats", fmt.Sprintf("+%.0f%%", math.Round(m.result.FeatMultiplier*100))},
+		{"× Leggos", fmt.Sprintf("+%.0f%%", math.Round(m.result.LegendMultiplier*100))},
+		{"× Others", fmt.Sprintf("+%.0f%%", math.Round(m.result.OtherMultiplier*100))},
 	}
 	for _, v := range values {
 		lines = append(lines, lipgloss.JoinHorizontal(lipgloss.Top, labelStyle.Render(v[0]), valueStyle.Render(v[1])))
@@ -187,31 +187,11 @@ func (m *Model) renderHelp() string {
 
 	units = append(units,
 		shared.Styles.Help.Render("F1 - F4  switch tab"),
-		shared.Styles.Help.Render("x  open menu"),
+		shared.Styles.Help.Render("x  plan menu"),
 		shared.Styles.Help.Render("ctrl+s  quick save"),
+		shared.Styles.Help.Render("esc  main menu"),
 		shared.Styles.Help.Render("q / ctrl+c  exit"),
 	)
 
-	var lines []string
-
-	separator := shared.Styles.Help.Render("  ·  ")
-	separatorWidth := lipgloss.Width(separator)
-	line := ""
-	lineWidth := 0
-	for _, u := range units {
-		unitWidth := lipgloss.Width(u)
-		if line == "" {
-			line, lineWidth = u, unitWidth
-		} else if lineWidth+separatorWidth+unitWidth <= maxWidth {
-			line += separator + u
-			lineWidth += separatorWidth + unitWidth
-		} else {
-			lines = append(lines, line)
-			line, lineWidth = u, unitWidth
-		}
-	}
-	if line != "" {
-		lines = append(lines, line)
-	}
-	return lipgloss.NewStyle().MarginTop(1).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
+	return shared.RenderHelp(units, maxWidth)
 }

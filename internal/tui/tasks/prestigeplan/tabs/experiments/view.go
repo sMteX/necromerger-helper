@@ -51,7 +51,7 @@ func (m *Model) View() string {
 }
 
 func renderGroupHeader(text string, width int) string {
-	// e.g. "── Group 3 ─────────────────────"
+	// e.g. "── Pre-100 ─────────────────────"
 	// 2 dashes on left side fixed
 	// padding 1 space around text
 	fillLength := width - 2 - 2 - lipgloss.Width(text)

@@ -45,6 +45,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
+		case "esc":
+			// blurred so that the next WindowSizeMsg focuses it again
+			m.currentInput().Blur()
+			return m, shared.BackToMenu
 		case "f12":
 			m.debugDump()
 			return m, nil

@@ -16,26 +16,35 @@
     - **Legendaries** - `100%` base
         - `Legendaries` are special types of creatures that are produced when merging certain top level Stations (or even other Legendaries)
         - each Legendary has a certain +% Time Shard boost (for the first one, and usually a little less for each additional one)
-        - there are 4 groups of Legendaries:
-            - `Group 1`:
+        - owning at least one of each Legendary in Groups 1-4 gives an additional +100% Time Shards
+        - there are 5 groups of Legendaries:
+            - `Group 1` "Lessers":
                 - `Lich`, `Gorgon`, `Harpy`
                 - each gives +10% Time Shards for the first one, and +5% for each additional one
                 - when the player owns at least 1 of each, they "complete" the group and receive additional +20% Time Shards bonus
-            - `Group 2`:
+            - `Group 2` "Greaters":
                 - `Reaper`, `Cyclops`, `Archdemon`
                 - each gives +20% Time Shards for the first one, and +10% for each additional one
                 - +40% Time Shard bonus for completing this group
-                - Archdemon is capped at 3 or 4
-            - `Group 3`:
+                - Archdemon is capped at 3, or 4 with a permanent upgrade
+            - `Group 3` "Mutants":
                 - `The Cursed`, `The Colossus`, `The Infernal`
                 - these are special and the player can only have 1 of each - +40% Time Shard bonus for each of them
                 - +80% Time Shard bonus for completing this group
-            - `Group 4`:
+            - `Group 4` "Aliens":
                 - `Robo Chicken`, `Shield Bot`, `Soul Stalker`
-                - Robo Chicken - +20% Time Shard (+10% for each additional one) - capped at 3 or 4
-                - Shield Bot - +30% Time Shard (+15% for each additional one) - capped at 3 or 4
+                - Robo Chicken - +20% Time Shard (+10% for each additional one) - capped at 3 (4 with a permanent upgrade)
+                - Shield Bot - +30% Time Shard (+15% for each additional one) - capped at 3 (4 with a permanent upgrade)
                 - Soul Stalker - +40% Time Shard (+20% for each additional one) - uncapped
                 - +60% Time Shard bonus for completing this group
+            - `Group 5` "Mother's" (added in 1.82):
+                - `Singularity`, `Binary`, `Tercet`
+                - the player can only have 1 of each - +50% Time Shard bonus for each of them
+                - +100% Time Shard bonus for completing this group
+                - `Tercet` is made by merging 2x Level 2 `Floating Prism`
+                    - a `Floating Prism` is made by merging a `Gravity Disruptor` (200 Cosmic Runes) and a Level 2 `Prism`
+                    - in total: 4x `Gravity Disruptor` + 8x Level 1 `Prism`, so at least 800 Cosmic Runes plus the Prisms
+                    - `Prism` cost varies (it cycles between 3 sets of costs), so `Tercet` has no fixed rune cost
         - **NOTE:** in the **very** late game, the player can unlock a feature that lets them claim the group bonus multiple times
             - e.g. at +1 group bonus, they can have 2 of each in Group 1 and receive +40% Time Shard bonus instead of +20%
     - **Other** - `100%` base

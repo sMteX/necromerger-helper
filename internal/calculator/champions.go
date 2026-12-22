@@ -2,6 +2,7 @@ package calculator
 
 import (
 	"math"
+	"slices"
 	"sort"
 
 	"github.com/sMteX/necromerger-helper/internal/data"
@@ -55,6 +56,28 @@ func expectedL2EquivPerTap(variant models.StationVariant, relevantCreatures map[
 		result[drop.CreatureID] += drop.Probability * weight
 	}
 	return result
+}
+
+// RelevantResources lists the resources whose stations drop parts for the champion.
+func RelevantResources(id models.ChampionID) []models.ResourceType {
+	used := make(map[models.ResourceType]bool)
+	for _, station := range data.SummoningStations {
+		for _, variant := range station.Variants {
+			for _, drop := range variant.Drops {
+				if slices.Contains(data.ChampionsById[id].Creatures, drop.CreatureID) {
+					used[station.Resource] = true
+				}
+			}
+		}
+	}
+
+	var resources []models.ResourceType
+	for _, r := range []models.ResourceType{models.ResourceMana, models.ResourceSlime, models.ResourceDarkness} {
+		if used[r] {
+			resources = append(resources, r)
+		}
+	}
+	return resources
 }
 
 func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficiencyResult {
