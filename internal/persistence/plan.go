@@ -30,6 +30,7 @@ type SavedPlan struct {
 	PossessedRunes       map[models.RuneType]int     `json:"possessed_runes"`
 	ExperimentLevels     map[models.ExperimentID]int `json:"experiment_levels"`
 	Board                models.BoardState           `json:"board"`
+	Route                *models.Route               `json:"route,omitempty"`
 }
 
 // PlanMeta is a lightweight summary used to populate the load list in the UI
@@ -129,6 +130,7 @@ func FromModels(plan models.Plan, existing *SavedPlan) SavedPlan {
 		PossessedRunes:       plan.PossessedRunes,
 		ExperimentLevels:     plan.ExperimentLevels,
 		Board:                plan.Board,
+		Route:                plan.Route,
 	}
 }
 
@@ -146,6 +148,7 @@ func (s SavedPlan) ToModels() models.Plan {
 		PossessedRunes:       s.PossessedRunes,
 		ExperimentLevels:     s.ExperimentLevels,
 		Board:                s.Board,
+		Route:                s.Route,
 	}
 }
 

@@ -6,17 +6,30 @@ import (
 	"github.com/sMteX/necromerger-helper/internal/models"
 )
 
-// Update handles a message and reports whether the layout changed.
-func (m *Model) Update(msg tea.Msg) (*Model, bool) {
+// Update handles a message and reports whether anything to be saved changed.
+func (m *Model) Update(msg tea.Msg, ctx Context) (*Model, bool) {
 	key, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return m, false
 	}
+	// any other key cancels replacing the steps
+	if key.String() != "g" {
+		m.confirmReplace = false
+	}
 	if m.picker != nil {
 		return m, m.handlePickerKey(key)
 	}
+	if m.showSteps {
+		return m, m.handleStepKey(key, ctx)
+	}
 
 	switch key.String() {
+	case "g":
+		return m, m.generate(ctx)
+	case "v":
+		if m.route != nil {
+			m.showSteps, m.step = true, firstOpenStep(m.route)
+		}
 	case "up":
 		m.move(-1, 0)
 	case "down":
@@ -85,7 +98,7 @@ func (m *Model) move(rows, cols int) {
 // switchArea cycles between the board and the Crate, skipping the Crate if there is none.
 func (m *Model) switchArea(delta int) {
 	m.area = (m.area + area(delta) + areaCount) % areaCount
-	if m.area == areaCrate && !m.hasCrate() {
+	if m.area == areaCrate && !hasCrate(m.state) {
 		m.switchArea(delta)
 	}
 }

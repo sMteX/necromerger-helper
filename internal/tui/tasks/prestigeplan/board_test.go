@@ -1,6 +1,7 @@
 package prestigeplan
 
 import (
+	"path/filepath"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -88,6 +89,54 @@ func TestUniqueItemsMove(t *testing.T) {
 	state := m.boardTab.State()
 	if state.Cells[0][1] != "" || state.Crate[0][0] != "cage" {
 		t.Errorf("Expected the Cage only in the Crate, got %v and %v", state.Cells[0], state.Crate[0])
+	}
+}
+
+func TestStepsAreSavedWithProgress(t *testing.T) {
+	m := New()
+	m.plansDir = t.TempDir()
+	m.Update(tea.WindowSizeMsg{Width: 140, Height: 40})
+	m.legendariesTab.LegendaryCounts["lich"] = 3
+	press(m, f5)
+	press(m, typed("g")...)
+
+	route := m.boardTab.Route()
+	if route == nil || len(route.Steps) != 4 {
+		t.Fatalf("Expected the start and three steps, got %+v", route)
+	}
+	if !m.planDirty {
+		t.Error("Expected unsaved changes")
+	}
+
+	// mark the first step done and move on to the second
+	press(m, right, enter)
+	if !m.boardTab.Route().Steps[1].Done || m.boardTab.Route().Steps[2].Done {
+		t.Error("Expected only the first step to be done")
+	}
+
+	// redoing the steps takes a second press while there is progress
+	press(m, typed("g")...)
+	if !m.boardTab.Route().Steps[1].Done {
+		t.Error("Expected the steps to stay after one press")
+	}
+
+	path := filepath.Join(m.plansDir, "plan.json")
+	m.savePlan("test", "", path)
+	m.newPlan()
+	m.loadPlan(path)
+	loaded := m.boardTab.Route()
+	if loaded == nil || len(loaded.Steps) != 4 || !loaded.Steps[1].Done {
+		t.Fatalf("Expected the steps and progress to be loaded, got %+v", loaded)
+	}
+	m.View()
+
+	// back in the editor and into the steps again
+	press(m, typed("v")...)
+	press(m, typed("v")...)
+	press(m, typed("g")...)
+	press(m, typed("g")...)
+	if m.boardTab.Route().Steps[1].Done {
+		t.Error("Expected new steps after confirming")
 	}
 }
 

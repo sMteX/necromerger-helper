@@ -8,7 +8,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/sMteX/necromerger-helper/internal/tui/shared"
-	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/board"
 )
 
 func (m *Model) View() tea.View {
@@ -175,11 +174,7 @@ func (m *Model) renderMainContent(maxWidth, maxHeight int) string {
 	case planTabExperiments:
 		content = m.experimentsTab.View()
 	case planTabBoard:
-		content = m.boardTab.View(board.Context{
-			Runes:  m.runesTab.PossessedRunes,
-			Have:   m.legendariesTab.PossessedLegendaries,
-			Target: m.legendariesTab.LegendaryCounts,
-		})
+		content = m.boardTab.View(m.boardContext())
 	default:
 		content = "Main content placeholder"
 	}

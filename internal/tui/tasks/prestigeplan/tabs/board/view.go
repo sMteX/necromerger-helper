@@ -3,6 +3,7 @@ package board
 import (
 	"fmt"
 	"image/color"
+	"strconv"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -55,14 +56,18 @@ func itemColor(id models.ItemID) color.Color {
 	return nil
 }
 
-func renderItem(id models.ItemID, selected bool) string {
-	label := ""
-	if id != "" {
-		label = "?"
-		if item, ok := data.ItemsByID[id]; ok {
-			label = item.Label
-		}
+// itemLabel is empty for a free cell, and "?" for an unknown item.
+func itemLabel(id models.ItemID) string {
+	if id == "" {
+		return ""
 	}
+	if item, ok := data.ItemsByID[id]; ok {
+		return item.Label
+	}
+	return "?"
+}
+
+func renderItem(id models.ItemID, selected bool) string {
 	style := lipgloss.NewStyle().Width(cellWidth).PaddingLeft(1)
 	if c := itemColor(id); c != nil {
 		style = style.Foreground(c)
@@ -70,12 +75,11 @@ func renderItem(id models.ItemID, selected bool) string {
 	if selected {
 		style = style.Reverse(true)
 	}
-	return style.Render(label)
+	return style.Render(itemLabel(id))
 }
 
-// renderGrid draws a boxed grid; cursor is nil when the grid is not focused.
-func renderGrid(rows [][]models.ItemID, cursor *position) string {
-	cols := len(rows[0])
+// renderGrid draws a boxed grid; cell returns the content of one cell.
+func renderGrid(rows, cols int, cell func(row, col int) string) string {
 	line := func(left, middle, right string) string {
 		segment := strings.Repeat("─", cellWidth)
 		return dimStyle.Render(left + strings.Repeat(segment+middle, cols-1) + segment + right)
@@ -83,13 +87,13 @@ func renderGrid(rows [][]models.ItemID, cursor *position) string {
 	bar := dimStyle.Render("│")
 
 	lines := []string{line("┌", "┬", "┐")}
-	for r, row := range rows {
+	for r := range rows {
 		if r > 0 {
 			lines = append(lines, line("├", "┼", "┤"))
 		}
 		text := bar
-		for c, id := range row {
-			text += renderItem(id, cursor != nil && *cursor == position{r, c}) + bar
+		for c := range cols {
+			text += cell(r, c) + bar
 		}
 		lines = append(lines, text)
 	}
@@ -97,47 +101,72 @@ func renderGrid(rows [][]models.ItemID, cursor *position) string {
 }
 
 func (m *Model) View(ctx Context) string {
-	cells := make([][]models.ItemID, models.BoardRows)
-	for r := range cells {
-		cells[r] = m.state.Cells[r][:]
-	}
-	var cursor *position
-	if m.area == areaBoard {
-		cursor = &m.boardCursor
+	if m.showSteps {
+		return m.stepView(ctx)
 	}
 
-	right := m.renderContainers()
+	lair := renderGrid(models.BoardRows, models.BoardCols, func(r, c int) string {
+		return renderItem(m.state.Cells[r][c], m.area == areaBoard && m.boardCursor == position{r, c})
+	})
+	crate := renderGrid(models.CrateSize, models.CrateSize, func(r, c int) string {
+		return renderItem(m.state.Crate[r][c], m.area == areaCrate && m.crateCursor == position{r, c})
+	})
+	right := renderContainers(m.state, crate)
 	if m.picker != nil {
 		right = m.renderPicker()
 	}
-	column := lipgloss.NewStyle().MarginRight(2)
+	warning := ""
+	if m.confirmReplace {
+		warning = "Press g again to replace the existing steps. The done marks will be lost."
+	}
 	return lipgloss.JoinVertical(lipgloss.Left,
-		renderRunes(ctx.Runes),
-		"",
-		lipgloss.JoinHorizontal(lipgloss.Top,
-			column.Width(20).Render(renderChecklist(ctx)),
-			column.Render(titleStyle.Render("Lair")+"\n"+renderGrid(cells, cursor)),
-			right,
-		),
+		renderRunes(ctx.Runes)[0],
+		lipgloss.NewStyle().Foreground(shared.Colors.RuneMoon).Render(warning),
+		m.columns(renderChecklist(ctx), lair, right),
 	)
 }
 
-func renderRunes(runes map[models.RuneType]int) string {
-	var parts []string
-	for _, r := range []struct {
-		id    models.RuneType
-		color color.Color
-	}{
-		{models.RuneIce, shared.Colors.RuneIce},
-		{models.RunePoison, shared.Colors.RunePoison},
-		{models.RuneBlood, shared.Colors.RuneBlood},
-		{models.RuneMoon, shared.Colors.RuneMoon},
-		{models.RuneDeath, shared.Colors.RuneDeath},
-		{models.RuneCosmic, shared.Colors.RuneCosmic},
-	} {
-		parts = append(parts, lipgloss.NewStyle().Foreground(r.color).Render(fmt.Sprintf("%s %d", r.id, runes[r.id])))
+// columns puts the checklist, the Lair and whatever is on the right side by side.
+func (m *Model) columns(checklist, lair, right string) string {
+	column := lipgloss.NewStyle().MarginRight(2)
+	return lipgloss.JoinHorizontal(lipgloss.Top,
+		column.Width(20).Render(checklist),
+		column.Render(titleStyle.Render("Lair")+"\n"+lair),
+		right,
+	)
+}
+
+type runeType struct {
+	id    models.RuneType
+	color color.Color
+}
+
+var runeTypes = []runeType{
+	{models.RuneIce, shared.Colors.RuneIce},
+	{models.RunePoison, shared.Colors.RunePoison},
+	{models.RuneBlood, shared.Colors.RuneBlood},
+	{models.RuneMoon, shared.Colors.RuneMoon},
+	{models.RuneDeath, shared.Colors.RuneDeath},
+	{models.RuneCosmic, shared.Colors.RuneCosmic},
+}
+
+// renderRunes shows each set of counts on its own line, in aligned columns.
+func renderRunes(sets ...map[models.RuneType]int) []string {
+	rows := make([]string, len(sets))
+	for i, r := range runeTypes {
+		width := 0
+		for _, set := range sets {
+			width = max(width, len(strconv.Itoa(set[r.id])))
+		}
+		style := lipgloss.NewStyle().Foreground(r.color)
+		for row, set := range sets {
+			if i > 0 {
+				rows[row] += "   "
+			}
+			rows[row] += style.Render(fmt.Sprintf("%s %*d", r.id, width, set[r.id]))
+		}
 	}
-	return strings.Join(parts, "   ")
+	return rows
 }
 
 // renderChecklist shows owned/planned for every Legendary that is owned or planned.
@@ -161,29 +190,20 @@ func renderChecklist(ctx Context) string {
 	return strings.Join(lines, "\n")
 }
 
-// renderContainers draws the Crate and Skully.
-func (m *Model) renderContainers() string {
-	crate := make([][]models.ItemID, models.CrateSize)
-	for r := range crate {
-		crate[r] = m.state.Crate[r][:]
-	}
-	var cursor *position
-	if m.area == areaCrate {
-		cursor = &m.crateCursor
-	}
-
+// renderContainers draws the Crate, with its grid already rendered, and Skully.
+func renderContainers(state models.BoardState, grid string) string {
 	lines := []string{titleStyle.Render("Crate")}
 	switch {
-	case m.hasCrate():
-		lines = append(lines, renderGrid(crate, cursor))
-	case m.crateHasItems():
+	case hasCrate(state):
+		lines = append(lines, grid)
+	case crateHasItems(state):
 		lines = append(lines, lipgloss.NewStyle().Foreground(shared.Colors.Bad).Render("Has items, but there is\nno Crate on the board"))
 	default:
 		lines = append(lines, dimStyle.Render("No Crate on the board"))
 	}
 
 	lines = append(lines, "", titleStyle.Render("Skully"))
-	runs := m.skullyRuns()
+	runs := skullyRuns(state.Skully)
 	if len(runs) == 0 {
 		lines = append(lines, dimStyle.Render("empty"))
 	}
@@ -216,6 +236,9 @@ func (m *Model) renderPicker() string {
 }
 
 func (m *Model) GetHelpItems() []string {
+	if m.showSteps {
+		return m.stepHelpItems()
+	}
 	if m.picker != nil {
 		return []string{
 			shared.Styles.Help.Render("type to filter"),
@@ -224,11 +247,16 @@ func (m *Model) GetHelpItems() []string {
 			shared.Styles.Help.Render("esc  cancel"),
 		}
 	}
-	return []string{
+	items := []string{
 		shared.Styles.Help.Render("arrows  move"),
 		shared.Styles.Help.Render("tab  board/crate"),
 		shared.Styles.Help.Render("enter  choose item"),
 		shared.Styles.Help.Render("space  repeat"),
 		shared.Styles.Help.Render("backspace  remove"),
+		shared.Styles.Help.Render("g  make steps"),
 	}
+	if m.route != nil {
+		items = append(items, shared.Styles.Help.Render("v  view steps"))
+	}
+	return items
 }

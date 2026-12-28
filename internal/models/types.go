@@ -110,6 +110,9 @@ const (
 	RuneCosmic RuneType = "Cosmic"
 )
 
+// RuneTypes lists the runes in the order they are shown in.
+var RuneTypes = []RuneType{RuneIce, RunePoison, RuneBlood, RuneMoon, RuneDeath, RuneCosmic}
+
 type ResourceType string
 
 const (
@@ -132,6 +135,32 @@ type Plan struct {
 	PossessedLegendaries map[LegendaryID]int  `json:"possessedLegendaries"`
 	Notes                string               `json:"notes"`
 	Board                BoardState           `json:"board"` // endgame board layout
+	Route                *Route               `json:"route"` // steps for filling the board, nil until made
+}
+
+// Route is a generated list of steps for filling the board. It is stored with the
+// plan, so that it does not change while it is being followed.
+type Route struct {
+	Start    BoardState          `json:"start"`   // the layout it was made from
+	Targets  map[LegendaryID]int `json:"targets"` // the planned Legendaries it was made for
+	Have     map[LegendaryID]int `json:"have"`    // Legendaries owned at the start
+	Runes    map[RuneType]int    `json:"runes"`   // runes owned at the start
+	Cost     map[RuneType]int    `json:"cost"`    // runes needed for all steps
+	Warnings []string            `json:"warnings"`
+	Extra    map[RuneType]int    `json:"extra"` // part of the cost spent only to save work
+	Steps    []RouteStep         `json:"steps"`
+}
+
+// RouteStep is one thing to do, with the state after doing it.
+type RouteStep struct {
+	Title   string              `json:"title"`
+	Actions []string            `json:"actions"`
+	Board   BoardState          `json:"board"`
+	Runes   map[RuneType]int    `json:"runes"` // left over, negative when short
+	Owned   map[LegendaryID]int `json:"owned"`
+	Done    bool                `json:"done"`
+	// Rearranged marks a step that only moves things around.
+	Rearranged bool `json:"rearranged"`
 }
 
 // ── Endgame board ─────────────────────────────────────────────────────────────
@@ -141,6 +170,8 @@ const (
 	BoardRows = 8
 	BoardCols = 7
 	CrateSize = 5
+	// SkullyLimit is how many items Skully holds.
+	SkullyLimit = 10
 )
 
 // ItemID identifies something occupying a cell; empty means a free cell.

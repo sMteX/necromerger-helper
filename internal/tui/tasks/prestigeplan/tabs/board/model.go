@@ -1,5 +1,6 @@
-// Package board is the endgame tab: an editor for the board and Crate. Skully is
-// only shown, as nothing can be put into it by hand.
+// Package board is the endgame tab: an editor for the board and Crate, and a
+// viewer for the steps to fill the board. Skully is only shown, as nothing can be
+// put into it by hand.
 package board
 
 import (
@@ -28,19 +29,29 @@ type Model struct {
 
 	picker *picker // non-nil while an item is being chosen
 	last   models.ItemID
+
+	route          *models.Route // nil until made
+	showSteps      bool          // whether the steps are shown instead of the editor
+	step           int           // 0 is the starting position
+	confirmReplace bool          // "g" was pressed on a route with progress
 }
 
 func NewModel() *Model {
 	return &Model{}
 }
 
-// LoadFrom replaces the layout with the one from a loaded plan.
+// LoadFrom replaces the layout and route with those of a loaded plan.
 func (m *Model) LoadFrom(plan models.Plan) {
-	*m = Model{state: plan.Board}
+	*m = Model{state: plan.Board, route: cloneRoute(plan.Route)}
 	m.state.Skully = slices.Clone(plan.Board.Skully)
+	if m.route != nil && len(m.route.Steps) > 0 {
+		m.showSteps, m.step = true, firstOpenStep(m.route)
+	} else {
+		m.route = nil
+	}
 }
 
-// State returns a copy of the layout, the part of `models.Plan` this tab changes.
+// State returns a copy of the layout, the part of `models.Plan` the editor changes.
 func (m *Model) State() models.BoardState {
 	state := m.state
 	state.Skully = slices.Clone(m.state.Skully)
@@ -52,8 +63,8 @@ func (m *Model) Capturing() bool {
 	return m.picker != nil
 }
 
-func (m *Model) hasCrate() bool {
-	for _, row := range m.state.Cells {
+func hasCrate(state models.BoardState) bool {
+	for _, row := range state.Cells {
 		if slices.Contains(row[:], data.ItemCrate) {
 			return true
 		}
@@ -61,8 +72,8 @@ func (m *Model) hasCrate() bool {
 	return false
 }
 
-func (m *Model) crateHasItems() bool {
-	return m.state.Crate != [models.CrateSize][models.CrateSize]models.ItemID{}
+func crateHasItems(state models.BoardState) bool {
+	return state.Crate != [models.CrateSize][models.CrateSize]models.ItemID{}
 }
 
 // allowedIn reports whether the item can be placed in the given area.
@@ -80,10 +91,10 @@ type run struct {
 }
 
 // skullyRuns lists the stack from the top.
-func (m *Model) skullyRuns() []run {
+func skullyRuns(stack []models.ItemID) []run {
 	var runs []run
-	for i := len(m.state.Skully) - 1; i >= 0; i-- {
-		id := m.state.Skully[i]
+	for i := len(stack) - 1; i >= 0; i-- {
+		id := stack[i]
 		if n := len(runs); n > 0 && runs[n-1].id == id {
 			runs[n-1].count++
 			continue

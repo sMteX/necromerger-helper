@@ -81,6 +81,7 @@ func (m *Model) assemblePlan() models.Plan {
 		PossessedRunes:       m.runesTab.PossessedRunes,
 		ExperimentLevels:     m.experimentsTab.ExperimentLevels,
 		Board:                m.boardTab.State(),
+		Route:                m.boardTab.Route(),
 	}
 }
 
@@ -164,6 +165,15 @@ func New() *Model {
 	}
 	m.recalculate()
 	return m
+}
+
+// boardContext is what the board tab takes from the other tabs.
+func (m *Model) boardContext() board.Context {
+	return board.Context{
+		Runes:  m.runesTab.PossessedRunes,
+		Have:   m.legendariesTab.PossessedLegendaries,
+		Target: m.legendariesTab.LegendaryCounts,
+	}
 }
 
 // focusInput and blurInput do nothing on tabs without text inputs.

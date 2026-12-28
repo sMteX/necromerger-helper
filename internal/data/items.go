@@ -20,12 +20,17 @@ var ItemsByID = func() map[models.ItemID]models.Item {
 	return byID
 }()
 
-// leveled returns one item per level, with IDs like "grave_5".
+// LeveledID is the ID of an item with levels, like "grave_5".
+func LeveledID(id string, level int) models.ItemID {
+	return models.ItemID(fmt.Sprintf("%s_%d", id, level))
+}
+
+// leveled returns one item per level.
 func leveled(id, name, label string, maxLevel int, kind models.ItemKind) []models.Item {
 	items := make([]models.Item, 0, maxLevel)
 	for level := 1; level <= maxLevel; level++ {
 		items = append(items, models.Item{
-			ID:    models.ItemID(fmt.Sprintf("%s_%d", id, level)),
+			ID:    LeveledID(id, level),
 			Name:  fmt.Sprintf("%s %d", name, level),
 			Label: fmt.Sprintf("%s%d", label, level),
 			Kind:  kind,

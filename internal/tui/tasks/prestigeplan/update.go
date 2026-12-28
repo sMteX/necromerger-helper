@@ -198,7 +198,7 @@ func (m *Model) handleTabUpdates(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case planTabBoard:
 		// the board reports its own changes and does not affect the shard result
 		var changed bool
-		m.boardTab, changed = m.boardTab.Update(msg)
+		m.boardTab, changed = m.boardTab.Update(msg, m.boardContext())
 		m.planDirty = m.planDirty || changed
 		return m, nil
 	case planTabBase:
