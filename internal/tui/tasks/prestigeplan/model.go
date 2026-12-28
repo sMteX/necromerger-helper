@@ -11,6 +11,7 @@ import (
 	"github.com/sMteX/necromerger-helper/internal/persistence"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/menu"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/base"
+	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/board"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/experiments"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/legendaries"
 	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/runes"
@@ -23,6 +24,7 @@ const (
 	planTabLegendaries
 	planTabRunes
 	planTabExperiments
+	planTabBoard
 )
 
 // clearSaveStatusMsg is sent by savePlan's timer goroutine to clear the
@@ -37,6 +39,7 @@ type Model struct {
 	legendariesTab *legendaries.Model
 	runesTab       *runes.Model
 	experimentsTab *experiments.Model
+	boardTab       *board.Model
 
 	// result is allocated once and shared with the tab sub-models via pointer.
 	// recalculate() writes through it so tabs always read fresh data.
@@ -77,6 +80,7 @@ func (m *Model) assemblePlan() models.Plan {
 		PossessedLegendaries: m.legendariesTab.PossessedLegendaries,
 		PossessedRunes:       m.runesTab.PossessedRunes,
 		ExperimentLevels:     m.experimentsTab.ExperimentLevels,
+		Board:                m.boardTab.State(),
 	}
 }
 
@@ -120,8 +124,9 @@ func (m *Model) loadPlan(path string) tea.Cmd {
 	m.legendariesTab.LoadFrom(plan)
 	m.runesTab.LoadFrom(plan)
 	m.experimentsTab.LoadFrom(plan)
+	m.boardTab.LoadFrom(plan)
 	m.recalculate()
-	return m.currentInput().Focus()
+	return m.focusInput()
 }
 
 // newPlan resets the entire model to a blank state. A fresh result pointer is
@@ -134,13 +139,14 @@ func (m *Model) newPlan() tea.Cmd {
 	m.legendariesTab = legendaries.NewModel(resultPtr)
 	m.runesTab = runes.NewModel(resultPtr)
 	m.experimentsTab = experiments.NewModel()
+	m.boardTab = board.NewModel()
 	m.planName = ""
 	m.planNotes = ""
 	m.planPath = ""
 	m.planDirty = false
 	m.loadedPlan = nil
 	m.recalculate()
-	return m.currentInput().Focus()
+	return m.focusInput()
 }
 
 func New() *Model {
@@ -153,13 +159,29 @@ func New() *Model {
 		legendariesTab: legendaries.NewModel(resultPtr),
 		runesTab:       runes.NewModel(resultPtr),
 		experimentsTab: experiments.NewModel(),
+		boardTab:       board.NewModel(),
 		plansDir:       plansDir,
 	}
 	m.recalculate()
 	return m
 }
 
-// currentInput returns the current input model for the currently selected tab
+// focusInput and blurInput do nothing on tabs without text inputs.
+func (m *Model) focusInput() tea.Cmd {
+	if input := m.currentInput(); input != nil {
+		return input.Focus()
+	}
+	return nil
+}
+
+func (m *Model) blurInput() {
+	if input := m.currentInput(); input != nil {
+		input.Blur()
+	}
+}
+
+// currentInput returns the current input model for the currently selected tab,
+// or nil if the tab has none.
 func (m *Model) currentInput() *textinput.Model {
 	switch m.selectedTab {
 	case planTabBase:

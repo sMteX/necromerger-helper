@@ -37,17 +37,21 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// so the prestige planner never gets Init() called by the framework.
 		// Use the first WindowSizeMsg as the init signal to activate the cursor field.
 		// TODO: not sure here, if this should work after we put back the resource cap planner too
-		if !m.currentInput().Focused() {
-			return m, m.currentInput().Focus()
+		if input := m.currentInput(); input != nil && !input.Focused() {
+			return m, input.Focus()
 		}
 		return m, nil
 	case tea.KeyPressMsg:
+		// an open item picker gets every key, so that e.g. "q" can be typed into it
+		if m.selectedTab == planTabBoard && m.boardTab.Capturing() && msg.String() != "ctrl+c" {
+			return m.handleTabUpdates(msg)
+		}
 		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
 		case "esc":
 			// blurred so that the next WindowSizeMsg focuses it again
-			m.currentInput().Blur()
+			m.blurInput()
 			return m, shared.BackToMenu
 		case "f12":
 			m.debugDump()
@@ -56,9 +60,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, m.openMenu(false)
 		case "ctrl+s":
 			return m, m.quickSave()
-		case "f1", "f2", "f3", "f4":
+		case "f1", "f2", "f3", "f4", "f5":
 			// blur the previous input
-			m.currentInput().Blur()
+			m.blurInput()
 			switch msg.String() {
 			case "f1":
 				m.selectedTab = planTabBase
@@ -68,9 +72,11 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.selectedTab = planTabRunes
 			case "f4":
 				m.selectedTab = planTabExperiments
+			case "f5":
+				m.selectedTab = planTabBoard
 			}
 			// focus the new input - will refer to something else after switching the tab
-			return m, m.currentInput().Focus()
+			return m, m.focusInput()
 		}
 	}
 	return m.handleTabUpdates(msg)
@@ -80,7 +86,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // opens the plan menu modal. startAtSave skips the top-level menu and goes
 // directly to the name editor (used by ctrl+s when no path exists yet).
 func (m *Model) openMenu(startAtSave bool) tea.Cmd {
-	m.currentInput().Blur()
+	m.blurInput()
 	plans, _ := persistence.ListPlans(m.plansDir)
 	m.menu = menu.New(menu.Config{
 		PlansDir:    m.plansDir,
@@ -110,10 +116,10 @@ func (m *Model) handleMenuResult(result *menu.Action) tea.Cmd {
 		return m.loadPlan(result.Path)
 	case menu.ActionSave:
 		// Batch the save (which returns a timer cmd) with re-focusing the input.
-		return tea.Batch(m.savePlan(result.Name, result.Notes, result.Path), m.currentInput().Focus())
+		return tea.Batch(m.savePlan(result.Name, result.Notes, result.Path), m.focusInput())
 	default:
 		// Modal was dismissed without action — just restore focus.
-		return m.currentInput().Focus()
+		return m.focusInput()
 	}
 }
 
@@ -189,6 +195,12 @@ func (m *Model) debugDump() {
 func (m *Model) handleTabUpdates(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	switch m.selectedTab {
+	case planTabBoard:
+		// the board reports its own changes and does not affect the shard result
+		var changed bool
+		m.boardTab, changed = m.boardTab.Update(msg)
+		m.planDirty = m.planDirty || changed
+		return m, nil
 	case planTabBase:
 		m.baseTab, cmd = m.baseTab.Update(msg)
 	case planTabLegendaries:

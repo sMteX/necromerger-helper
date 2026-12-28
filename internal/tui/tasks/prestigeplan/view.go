@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/sMteX/necromerger-helper/internal/tui/shared"
+	"github.com/sMteX/necromerger-helper/internal/tui/tasks/prestigeplan/tabs/board"
 )
 
 func (m *Model) View() tea.View {
@@ -23,14 +24,22 @@ func (m *Model) View() tea.View {
 	// empirically chosen
 	summaryWidth := 35
 
-	content := lipgloss.JoinVertical(lipgloss.Left,
-		header,
-		tabSelector,
-		lipgloss.JoinHorizontal(lipgloss.Top,
+	var body string
+	if m.selectedTab == planTabBoard {
+		// the board needs the whole width, and does not change the shard summary
+		body = m.renderMainContent(m.windowWidth-fw, mainContentHeight)
+	} else {
+		body = lipgloss.JoinHorizontal(lipgloss.Top,
 			m.renderSummary(summaryWidth, mainContentHeight), // 35 = min width, 16 = min height
 			// TODO: min main content size
 			m.renderMainContent(m.windowWidth-fw-summaryWidth, mainContentHeight),
-		),
+		)
+	}
+
+	content := lipgloss.JoinVertical(lipgloss.Left,
+		header,
+		tabSelector,
+		body,
 		// TODO: help, dynamic sizing, min terminal size
 		help,
 	)
@@ -85,6 +94,7 @@ func (m *Model) renderTabSelector() string {
 		"[F2] Legendaries",
 		"[F3] Runes",
 		"[F4] Experiments",
+		"[F5] Endgame",
 	}
 	for i := range len(choices) {
 		if int(m.selectedTab) == i {
@@ -164,6 +174,12 @@ func (m *Model) renderMainContent(maxWidth, maxHeight int) string {
 		content = m.runesTab.View()
 	case planTabExperiments:
 		content = m.experimentsTab.View()
+	case planTabBoard:
+		content = m.boardTab.View(board.Context{
+			Runes:  m.runesTab.PossessedRunes,
+			Have:   m.legendariesTab.PossessedLegendaries,
+			Target: m.legendariesTab.LegendaryCounts,
+		})
 	default:
 		content = "Main content placeholder"
 	}
@@ -183,10 +199,16 @@ func (m *Model) renderHelp() string {
 		units = m.runesTab.GetHelpItems()
 	case planTabExperiments:
 		units = m.experimentsTab.GetHelpItems()
+	case planTabBoard:
+		units = m.boardTab.GetHelpItems()
+		if m.boardTab.Capturing() {
+			// the global keys are inactive while picking an item
+			return shared.RenderHelp(units, maxWidth)
+		}
 	}
 
 	units = append(units,
-		shared.Styles.Help.Render("F1 - F4  switch tab"),
+		shared.Styles.Help.Render("F1 - F5  switch tab"),
 		shared.Styles.Help.Render("x  plan menu"),
 		shared.Styles.Help.Render("ctrl+s  quick save"),
 		shared.Styles.Help.Render("esc  main menu"),

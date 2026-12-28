@@ -12,6 +12,8 @@ const (
 	StationPortal         StationID = "portal"
 	StationCrashedSaucer  StationID = "crashed_saucer"
 	StationSoulGrinder    StationID = "soul_grinder"
+	StationMeteor         StationID = "meteor"
+	StationPrism          StationID = "prism"
 )
 
 type LegendaryGroup int
@@ -129,6 +131,45 @@ type Plan struct {
 	PossessedRunes       map[RuneType]int     `json:"possessedRunes"`
 	PossessedLegendaries map[LegendaryID]int  `json:"possessedLegendaries"`
 	Notes                string               `json:"notes"`
+	Board                BoardState           `json:"board"` // endgame board layout
+}
+
+// ── Endgame board ─────────────────────────────────────────────────────────────
+
+// Board size is the maximum at the current game version.
+const (
+	BoardRows = 8
+	BoardCols = 7
+	CrateSize = 5
+)
+
+// ItemID identifies something occupying a cell; empty means a free cell.
+type ItemID string
+
+// BoardState is what is on the board and in its containers.
+type BoardState struct {
+	Cells  [BoardRows][BoardCols]ItemID `json:"cells"`
+	Crate  [CrateSize][CrateSize]ItemID `json:"crate"`
+	Skully []ItemID                     `json:"skully"` // stack, the last element is on top
+}
+
+type ItemKind int
+
+const (
+	ItemStation ItemKind = iota + 1
+	ItemLegendary
+	ItemCreature // golems and enemies
+	ItemFixture  // cannot be put into the Crate
+	ItemOther
+)
+
+type Item struct {
+	ID     ItemID
+	Name   string
+	Label  string // short name shown in a cell, at most 5 characters
+	Kind   ItemKind
+	Level  int  // 0 for items without levels
+	Unique bool // there can only be one, so placing it again moves it
 }
 
 type LegendaryRecipe struct {
