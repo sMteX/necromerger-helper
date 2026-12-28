@@ -15,6 +15,11 @@ type ChampionEfficiencyInput struct {
 	SlimeCap     int
 	DarknessCap  int
 	SpeedPercent int // e.g. 185 means 1.85× multiplier
+
+	// Production per hour, as shown in game. Optional; 0 means unknown.
+	ManaPerHour     int
+	SlimePerHour    int
+	DarknessPerHour int
 }
 
 type StationEfficiencyResult struct {
@@ -22,11 +27,13 @@ type StationEfficiencyResult struct {
 	Level           int
 	Hacked          bool
 	Resource        models.ResourceType
-	ExpectedSummons float64
+	ExpectedSummons float64 // per full resource cap, 0 if the cap is unknown
+	SummonsPerHour  float64 // 0 if the production rate is unknown
+	RefillHours     float64 // 0 if the cap or the production rate is unknown
 }
 
 type ChampionEfficiencyResult struct {
-	Stations []StationEfficiencyResult // sorted by ExpectedSummons descending
+	Stations []StationEfficiencyResult // sorted by SummonsPerHour, then ExpectedSummons, descending
 }
 
 // pointsPerL2Equiv returns the expected summoning points per L2-part-equivalent
@@ -93,29 +100,23 @@ func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficien
 		relevantCreatures[cid] = struct{}{}
 	}
 
-	capFor := func(resource models.ResourceType) int {
-		switch resource {
-		case models.ResourceMana:
-			return input.ManaCap
-		case models.ResourceSlime:
-			return input.SlimeCap
-		case models.ResourceDarkness:
-			return input.DarknessCap
-		}
-		return 0
+	capFor := map[models.ResourceType]int{
+		models.ResourceMana:     input.ManaCap,
+		models.ResourceSlime:    input.SlimeCap,
+		models.ResourceDarkness: input.DarknessCap,
+	}
+	rateFor := map[models.ResourceType]int{
+		models.ResourceMana:     input.ManaPerHour,
+		models.ResourceSlime:    input.SlimePerHour,
+		models.ResourceDarkness: input.DarknessPerHour,
 	}
 
 	var results []StationEfficiencyResult
 
 	for _, station := range data.SummoningStations {
-		cap := capFor(station.Resource)
-		if cap <= 0 {
-			continue
-		}
+		cap, rate := capFor[station.Resource], rateFor[station.Resource]
 
 		for _, variant := range station.Variants {
-			taps := cap / variant.Cost
-
 			l2EquivPerTap := expectedL2EquivPerTap(variant, relevantCreatures)
 
 			expectedPointsPerTap := 0.0
@@ -124,21 +125,29 @@ func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficien
 				expectedPointsPerTap += l2Equiv * pointsPerL2Equiv(creature)
 			}
 
-			totalPoints := float64(taps) * expectedPointsPerTap * speedMultiplier
-			expectedSummons := totalPoints / float64(champion.Threshold)
-			if expectedSummons > 0 {
-				results = append(results, StationEfficiencyResult{
-					StationName:     station.Name,
-					Level:           variant.Level,
-					Hacked:          variant.Hacked,
-					Resource:        station.Resource,
-					ExpectedSummons: expectedSummons,
-				})
+			summonsPerTap := expectedPointsPerTap * speedMultiplier / float64(champion.Threshold)
+			result := StationEfficiencyResult{
+				StationName:     station.Name,
+				Level:           variant.Level,
+				Hacked:          variant.Hacked,
+				Resource:        station.Resource,
+				ExpectedSummons: float64(cap/variant.Cost) * summonsPerTap,
+				// not rounded to whole taps: leftovers carry over between refills
+				SummonsPerHour: float64(rate) / float64(variant.Cost) * summonsPerTap,
+			}
+			if cap > 0 && rate > 0 {
+				result.RefillHours = float64(cap) / float64(rate)
+			}
+			if result.ExpectedSummons > 0 || result.SummonsPerHour > 0 {
+				results = append(results, result)
 			}
 		}
 	}
 
-	sort.Slice(results, func(i, j int) bool {
+	sort.SliceStable(results, func(i, j int) bool {
+		if results[i].SummonsPerHour != results[j].SummonsPerHour {
+			return results[i].SummonsPerHour > results[j].SummonsPerHour
+		}
 		return results[i].ExpectedSummons > results[j].ExpectedSummons
 	})
 

@@ -40,7 +40,7 @@ func (m *Model) handleKeyPress(msg tea.KeyPressMsg) (*Model, tea.Cmd) {
 	case "up":
 		return m, m.HandleUpKey(int(fieldChampion))
 	case "down":
-		return m, m.HandleDownKey(int(fieldSpeedPercent))
+		return m, m.HandleDownKey(int(fieldIndexCount) - 1)
 	case "left", "right":
 		if newVal, changed := m.HandleStepKeys(msg.String()); changed {
 			m.parseFieldValues(fieldIndex(m.Cursor), newVal)
@@ -61,18 +61,19 @@ func (m *Model) parseFieldValues(i fieldIndex, value string) {
 	switch i {
 	case fieldChampion:
 		m.selectedChampion = models.ChampionID(value)
+	// for caps and rates, an empty field parses as zero
 	case fieldManaCap:
-		if v, err := strconv.Atoi(value); err == nil {
-			m.manaCap = v
-		}
+		m.manaCap, _ = strconv.Atoi(value)
+	case fieldManaPerHour:
+		m.manaPerHour, _ = strconv.Atoi(value)
 	case fieldSlimeCap:
-		if v, err := strconv.Atoi(value); err == nil {
-			m.slimeCap = v
-		}
+		m.slimeCap, _ = strconv.Atoi(value)
+	case fieldSlimePerHour:
+		m.slimePerHour, _ = strconv.Atoi(value)
 	case fieldDarknessCap:
-		if v, err := strconv.Atoi(value); err == nil {
-			m.darknessCap = v
-		}
+		m.darknessCap, _ = strconv.Atoi(value)
+	case fieldDarknessPerHour:
+		m.darknessPerHour, _ = strconv.Atoi(value)
 	case fieldSpeedPercent:
 		if v, err := strconv.Atoi(value); err == nil {
 			m.championSpeedPercent = v

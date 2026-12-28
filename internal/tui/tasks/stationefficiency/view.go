@@ -3,6 +3,7 @@ package stationefficiency
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -56,8 +57,11 @@ func (m *Model) renderInputPanel(summaryWidth, summaryHeight int) string {
 		Render(lipgloss.JoinVertical(lipgloss.Left,
 			m.renderInput(fieldChampion),
 			m.renderInput(fieldManaCap),
+			m.renderInput(fieldManaPerHour),
 			m.renderInput(fieldSlimeCap),
+			m.renderInput(fieldSlimePerHour),
 			m.renderInput(fieldDarknessCap),
+			m.renderInput(fieldDarknessPerHour),
 			m.renderInput(fieldSpeedPercent),
 		))
 }
@@ -67,6 +71,10 @@ func (m *Model) renderInput(i fieldIndex) string {
 	valueStyle := lipgloss.NewStyle().Width(15)
 
 	field := m.Fields[i]
+	// the focused field is highlighted instead of using its resource color
+	if resource, ok := fieldResources[i]; ok {
+		labelStyle = labelStyle.Foreground(resourceToColorMap[resource])
+	}
 	if m.Cursor == int(i) {
 		if field.Step > 0 || len(field.Options) > 0 {
 			return labelStyle.Foreground(shared.Colors.Good).Render(field.Label) + valueStyle.Foreground(shared.Colors.Good).AlignHorizontal(lipgloss.Left).Render(shared.PadRight("< "+field.Input.Value()+" >", valueStyle.GetWidth()))
@@ -82,37 +90,37 @@ var resourceToColorMap = map[models.ResourceType]color.Color{
 	models.ResourceDarkness: shared.Colors.Darkness,
 }
 
-func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
-	levelColumn := lipgloss.NewStyle().Width(5).AlignHorizontal(lipgloss.Right).MarginRight(1)
-	stationColumn := lipgloss.NewStyle().MarginRight(2) //.Width(17)
-	valueColumn := lipgloss.NewStyle().Width(5)
+var fieldResources = map[fieldIndex]models.ResourceType{
+	fieldManaCap:         models.ResourceMana,
+	fieldManaPerHour:     models.ResourceMana,
+	fieldSlimeCap:        models.ResourceSlime,
+	fieldSlimePerHour:    models.ResourceSlime,
+	fieldDarknessCap:     models.ResourceDarkness,
+	fieldDarknessPerHour: models.ResourceDarkness,
+}
 
+var (
+	levelColumn   = lipgloss.NewStyle().Width(5).AlignHorizontal(lipgloss.Right).MarginRight(1)
+	stationColumn = lipgloss.NewStyle().Width(17)
+	numberColumn  = lipgloss.NewStyle().Width(10).AlignHorizontal(lipgloss.Right)
+)
+
+func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
 	lines := []string{}
-	if m.result != nil {
-		// first find out the longest station name being used
-		maxLength := 0
-		for _, station := range m.result.Stations {
-			if len(station.StationName) > maxLength {
-				maxLength = len(station.StationName)
-			}
-		}
-		stationColumn = stationColumn.Width(maxLength)
+	if m.result != nil && len(m.result.Stations) > 0 {
+		lines = append(lines, lipgloss.NewStyle().Bold(true).Render(
+			levelColumn.Render("Lvl")+stationColumn.Render("Station")+
+				numberColumn.Render("Per bar")+numberColumn.Render("Refill")+numberColumn.Render("Per hour"),
+		))
 		for i, station := range m.result.Stations {
 			// don't really care that far back, maybe not even past top 5
 			if i > 10 {
 				break
 			}
-			level := ""
-			if station.Hacked {
-				level = levelColumn.Foreground(shared.Colors.Good).Render(fmt.Sprintf("L%d", station.Level))
-			} else {
-				level = levelColumn.Foreground(shared.Colors.Bad).Render(fmt.Sprintf("L%d", station.Level))
-			}
-			lines = append(lines, lipgloss.JoinHorizontal(lipgloss.Top,
-				level,
-				stationColumn.Foreground(resourceToColorMap[station.Resource]).Render(station.StationName),
-				valueColumn.Render(fmt.Sprintf("%.2f", station.ExpectedSummons)),
-			))
+			lines = append(lines, renderStation(station)+
+				numberColumn.Render(formatCount(station.ExpectedSummons))+
+				numberColumn.Render(formatHours(station.RefillHours))+
+				numberColumn.Render(formatCount(station.SummonsPerHour)))
 		}
 	}
 	if len(lines) == 0 {
@@ -123,7 +131,36 @@ func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
 	)
 }
 
-// renderEmptyHint says which caps are needed before there is anything to rank.
+// renderStation renders the level (green if hacked) and the name of a station.
+func renderStation(station calculator.StationEfficiencyResult) string {
+	levelColor := shared.Colors.Bad
+	if station.Hacked {
+		levelColor = shared.Colors.Good
+	}
+	return levelColumn.Foreground(levelColor).Render(fmt.Sprintf("L%d", station.Level)) +
+		stationColumn.Foreground(resourceToColorMap[station.Resource]).Render(station.StationName)
+}
+
+func formatCount(v float64) string {
+	if v == 0 {
+		return "-"
+	}
+	return fmt.Sprintf("%.2f", v)
+}
+
+// formatHours renders a duration given in hours as e.g. "45m" or "3h 05m".
+func formatHours(hours float64) string {
+	if hours == 0 {
+		return "-"
+	}
+	minutes := int(math.Ceil(hours * 60))
+	if minutes < 60 {
+		return fmt.Sprintf("%dm", minutes)
+	}
+	return fmt.Sprintf("%dh %02dm", minutes/60, minutes%60)
+}
+
+// renderEmptyHint says which resources are needed before there is anything to rank.
 func (m *Model) renderEmptyHint() string {
 	var names []string
 	for _, r := range calculator.RelevantResources(m.selectedChampion) {
@@ -134,5 +171,5 @@ func (m *Model) renderEmptyHint() string {
 	if len(names) > 1 {
 		list = strings.Join(names[:len(names)-1], ", ") + " or " + list
 	}
-	return fmt.Sprintf("Enter your %s cap to see results for the %s.", list, m.selectedChampion)
+	return fmt.Sprintf("Enter your %s cap or production to see results for the %s.", list, m.selectedChampion)
 }
