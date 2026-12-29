@@ -7,9 +7,9 @@ import (
 	"github.com/sMteX/necromerger-helper/internal/tui/shared"
 )
 
-// innerWidth is the content width passed to boxStyle.Width() on each render.
-// The box border + padding adds to this, so the total modal width is larger.
-const innerWidth = 40
+// boxWidth is the total width of the modal, border and padding included. It fits
+// the longest hint, on the name editor, on one line.
+const boxWidth = 46
 
 var (
 	boxStyle      = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(shared.Colors.Border).Padding(1, 3)
@@ -53,7 +53,7 @@ func (m *Model) viewMenu() string {
 		}
 	}
 	lines = append(lines, hintStyle.Render("x / Esc to close"))
-	return boxStyle.Width(innerWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
+	return boxStyle.Width(boxWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
 }
 
 func (m *Model) viewList() string {
@@ -77,7 +77,7 @@ func (m *Model) viewList() string {
 		}
 	}
 	lines = append(lines, hintStyle.Render("Enter to load  Esc to back"))
-	return boxStyle.Width(innerWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
+	return boxStyle.Width(boxWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
 }
 
 func (m *Model) viewNameEditor() string {
@@ -91,7 +91,7 @@ func (m *Model) viewNameEditor() string {
 		m.notesInput.View(),
 		hintStyle.Render("Tab to switch  Enter to save  Esc back"),
 	}
-	return boxStyle.Width(innerWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
+	return boxStyle.Width(boxWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
 }
 
 func (m *Model) viewConfirm() string {
@@ -115,5 +115,5 @@ func (m *Model) viewConfirm() string {
 			lines = append(lines, "  "+o.label)
 		}
 	}
-	return boxStyle.Width(innerWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
+	return boxStyle.Width(boxWidth).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
 }

@@ -13,9 +13,12 @@ import (
 )
 
 const (
-	cellWidth  = 7 // a label of up to 5 characters with a space on both sides
-	pickerRows = 12
-	skullyRows = 6
+	cellWidth      = 7 // a label of up to 5 characters with a space on both sides
+	checklistWidth = 20
+	columnGap      = 2
+	pickerRows     = 12
+	pickerWidth    = 25
+	skullyRows     = 6
 )
 
 // Context is the data from the other tabs shown next to the board.
@@ -30,6 +33,8 @@ var (
 	cursorStyle = lipgloss.NewStyle().Reverse(true)
 	orange      = lipgloss.Color("#FB923C")
 	gray        = lipgloss.Color("#9CA3AF") // lighter than the grid lines
+	// the same border as the main window
+	modalStyle = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(shared.Colors.Border).Padding(0, 2)
 )
 
 // itemColor grays out what gets removed and leaves what has to stay uncolored.
@@ -111,26 +116,39 @@ func (m *Model) View(ctx Context) string {
 	crate := renderGrid(models.CrateSize, models.CrateSize, func(r, c int) string {
 		return renderItem(m.state.Crate[r][c], m.area == areaCrate && m.crateCursor == position{r, c})
 	})
-	right := renderContainers(m.state, crate)
-	if m.picker != nil {
-		right = m.renderPicker()
-	}
 	warning := ""
 	if m.confirmReplace {
 		warning = "Press g again to replace the existing steps. The done marks will be lost."
 	}
-	return lipgloss.JoinVertical(lipgloss.Left,
+	view := lipgloss.JoinVertical(lipgloss.Left,
 		renderRunes(ctx.Runes)[0],
 		lipgloss.NewStyle().Foreground(shared.Colors.RuneMoon).Render(warning),
-		m.columns(renderChecklist(ctx), lair, right),
+		m.columns(renderChecklist(ctx), lair, renderContainers(m.state, crate)),
 	)
+	if m.picker == nil {
+		return view
+	}
+
+	// the picker goes over the grid that is not being filled, so that the cell
+	// being filled stays visible
+	box := m.renderPicker()
+	left, width := checklistWidth+columnGap, lipgloss.Width(lair)
+	if m.picker.area == areaBoard {
+		left, width = left+width+columnGap, lipgloss.Width(crate)
+	}
+	x := left + max(0, (width-lipgloss.Width(box))/2)
+	// below the runes, the warning line and the column titles
+	return lipgloss.NewCompositor(
+		lipgloss.NewLayer(view),
+		lipgloss.NewLayer(box).X(x).Y(3).Z(1),
+	).Render()
 }
 
 // columns puts the checklist, the Lair and whatever is on the right side by side.
 func (m *Model) columns(checklist, lair, right string) string {
-	column := lipgloss.NewStyle().MarginRight(2)
+	column := lipgloss.NewStyle().MarginRight(columnGap)
 	return lipgloss.JoinHorizontal(lipgloss.Top,
-		column.Width(20).Render(checklist),
+		column.Width(checklistWidth).Render(checklist),
 		column.Render(titleStyle.Render("Lair")+"\n"+lair),
 		right,
 	)
@@ -232,7 +250,9 @@ func (m *Model) renderPicker() string {
 		}
 		lines = append(lines, renderItem(items[i].ID, false)+" "+name)
 	}
-	return lipgloss.NewStyle().Width(25).Render(strings.Join(lines, "\n"))
+	// a fixed size, so that the box does not jump around while typing
+	content := lipgloss.NewStyle().Width(pickerWidth).Height(pickerRows + 2)
+	return modalStyle.Render(content.Render(strings.Join(lines, "\n")))
 }
 
 func (m *Model) GetHelpItems() []string {

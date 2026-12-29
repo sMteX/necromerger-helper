@@ -16,6 +16,7 @@ Entries are grouped by the game version the data reflects.
 - Endgame tab: `g` works out the steps to fill the board with the planned Legendaries, with written instructions and done marks. Spare runes are spent on saving work. See `docs/endgame-board-planner.md`.
 - Station efficiency: takes hourly production per resource to show refill times and champions per hour.
 - Esc returns to the main menu from every tool.
+- Prestige planner: the plan menu (`x`) is drawn over the planner instead of replacing the screen.
 - Station efficiency: now opens from the main menu, lists its keys, and says which caps to enter when there are no results.
 
 ### Fixes

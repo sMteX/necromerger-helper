@@ -48,14 +48,14 @@ func (m *Model) View() tea.View {
 		Render(content)
 
 	if m.menu != nil {
-		// Render the modal overlay centered over the full terminal area.
-		// lipgloss v2 has no whitespace-background option, so the underlying
-		// content shows through around the modal box.
-		content = lipgloss.Place(
-			m.windowWidth, m.windowHeight,
-			lipgloss.Center, lipgloss.Center,
-			m.menu.View(),
-		)
+		// draw the menu centered over the planner
+		box := m.menu.View()
+		x := max(0, (m.windowWidth-lipgloss.Width(box))/2)
+		y := max(0, (m.windowHeight-lipgloss.Height(box))/2)
+		content = lipgloss.NewCompositor(
+			lipgloss.NewLayer(content),
+			lipgloss.NewLayer(box).X(x).Y(y).Z(1),
+		).Render()
 	}
 
 	return tea.View{

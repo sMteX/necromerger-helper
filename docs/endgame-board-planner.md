@@ -10,8 +10,6 @@ Before prestige the board is cleared step by step and filled with Legendaries. A
 
 ## Future improvements
 - Revisit the item colours in the terminal the tool is mainly used in, whose palette differs from the IDE's.
-- Item picker as a modal window on top of the tab, instead of replacing the Crate and Skully column.
-
 ## Rules
 - Merging happens only on the board (7 x 8, the maximum at game 1.82). Positions do not affect the plan.
 - Stations are bought at L1 or max level only (usually L5; Soul Grinder, Meteor and Prism L2). Merging is deterministic.
