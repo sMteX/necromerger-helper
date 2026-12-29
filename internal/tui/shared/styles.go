@@ -23,16 +23,16 @@ var (
 		Good:       lipgloss.Color("#4ADE80"),
 		Bad:        lipgloss.Color("#F87171"),
 		Dim:        lipgloss.Color("#626262"),
-		RuneIce:    lipgloss.Color("#7DD3FC"),
-		RunePoison: lipgloss.Color("#86EFAC"),
-		RuneBlood:  lipgloss.Color("#FCA5A5"),
+		RuneIce:    lipgloss.Color("#38BDF8"),
+		RunePoison: lipgloss.Color("#39FF7A"),
+		RuneBlood:  lipgloss.Color("#EF4444"),
 		RuneMoon:   lipgloss.Color("#FDE68A"),
-		RuneDeath:  lipgloss.Color("#6200b3"),
-		RuneCosmic: lipgloss.Color("#ee00ff"),
+		RuneDeath:  lipgloss.Color("#8B2BE2"),
+		RuneCosmic: lipgloss.Color("#FF4FD8"),
 		Border:     lipgloss.Color("#7D56F4"),
 		Mana:       lipgloss.Color("#60A5FA"), // blue
-		Slime:      lipgloss.Color("#6EE7B7"), // green
-		Darkness:   lipgloss.Color("#A78BFA"),
+		Slime:      lipgloss.Color("#39FF7A"), // green
+		Darkness:   lipgloss.Color("#8B5CF6"), // purple
 	}
 	Styles = styles{
 		MainContainer: lipgloss.NewStyle().

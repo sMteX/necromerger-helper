@@ -9,22 +9,16 @@ import (
 )
 
 // ── Resource colours ─────────────────────────────────────────────────────────
-// These are the single source of truth; change here to affect all occurrences.
-var (
-	colorMana     = lipgloss.Color("#60A5FA") // blue
-	colorSlime    = lipgloss.Color("#6EE7B7") // green
-	colorDarkness = lipgloss.Color("#A78BFA") // purple
-)
 
 // resourceColor returns the canonical colour for a resource type.
 func resourceColor(r models.ResourceType) color.Color {
 	switch r {
 	case models.ResourceSlime:
-		return colorSlime
+		return shared.Colors.Slime
 	case models.ResourceDarkness:
-		return colorDarkness
+		return shared.Colors.Darkness
 	default:
-		return colorMana
+		return shared.Colors.Mana
 	}
 }
 

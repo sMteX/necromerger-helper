@@ -17,6 +17,7 @@ Entries are grouped by the game version the data reflects.
 - Station efficiency: takes hourly production per resource to show refill times and champions per hour.
 - Esc returns to the main menu from every tool.
 - Prestige planner: the plan menu (`x`) is drawn over the planner instead of replacing the screen.
+- Clearer colours for the Ice, Poison, Blood, Death and Cosmic runes, and for Slime and Darkness.
 - Station efficiency: now opens from the main menu, lists its keys, and says which caps to enter when there are no results.
 
 ### Fixes
