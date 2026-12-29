@@ -68,6 +68,16 @@ This document serves as a knowledge base for the game mechanics and planning log
   - `Portal` - costs 30 Blood Runes and 30 Death Runes
   - `Crashed Saucer` - costs 20 Cosmic Runes
   - `Soul Grinder` - costs 200 Death Runes and 200 Cosmic Runes
+  - `Meteor` - costs 400 Moon Runes and 400 Cosmic Runes (L1), has 2 levels, drop table in [CHAMPIONS.md](./CHAMPIONS.md)
+
+### Runelings
+- a special minion that pays out extra runes when fed to The Devourer
+- parts: `Debris` (L1, from the Meteor), `Rock` (2x Debris), `Rune Rock` (2x Rock); Runeling = 2x Rune Rock
+- a summoned Runeling is neutral; feeding The Devourer any amount of runes sets the Runeling to that rune type
+- further runes of the same type charge it by the amount fed (piles are 2 / 5 / 12 / 30), split equally between multiple Runelings
+- the fed runes are consumed as usual
+- once fully charged it can be fed to The Devourer and gives back as many runes as its cap: 90 Ice, 75 Poison, 60 Blood, 45 Moon, 30 Death, 15 Cosmic
+- the chosen type can't be changed, except by caging the Runeling (since 1.82), which resets type and charge
 
 ### Legendaries
 - here are again the individual legendaries and how they are created:

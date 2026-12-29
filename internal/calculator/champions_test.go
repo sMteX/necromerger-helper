@@ -27,3 +27,23 @@ func TestChampionEfficiencyPerHour(t *testing.T) {
 		t.Errorf("Expected a refill in 0.5 hours, got %v", best.RefillHours)
 	}
 }
+
+func TestChampionEfficiencyChestRunes(t *testing.T) {
+	result := CalculateChampionEfficiency(ChampionEfficiencyInput{
+		ChampionID:     models.ChampionRival,
+		SpeedPercent:   100,
+		SlimePerHour:   250_000,
+		ExtraChestTaps: 3,
+	})
+
+	// hacked L5 Fridge: 0.69125 summons an hour, 8 taps of 2.6 Death each
+	for _, s := range result.Stations {
+		if s.StationName == "Fridge" && s.Hacked {
+			if math.Abs(s.RunesPerHour-0.69125*20.8) > 1e-9 {
+				t.Errorf("Expected %v runes per hour, got %v", 0.69125*20.8, s.RunesPerHour)
+			}
+			return
+		}
+	}
+	t.Fatal("Expected a hacked Fridge result")
+}

@@ -61,6 +61,9 @@ func (m *Model) parseFieldValues(i fieldIndex, value string) {
 	switch i {
 	case fieldChampion:
 		m.selectedChampion = models.ChampionID(value)
+		m.Fields[fieldExtraChestTaps].Input.SetValue(strconv.Itoa(m.extraChestTaps[m.selectedChampion]))
+	case fieldExtraChestTaps:
+		m.extraChestTaps[m.selectedChampion], _ = strconv.Atoi(value)
 	// for caps and rates, an empty field parses as zero
 	case fieldManaCap:
 		m.manaCap, _ = strconv.Atoi(value)

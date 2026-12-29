@@ -12,7 +12,11 @@ var StationCosts = map[models.StationID]models.RuneCosts{
 	models.StationPortal:         {models.RuneBlood: 30, models.RuneDeath: 30},
 	models.StationCrashedSaucer:  {models.RuneCosmic: 20},
 	models.StationSoulGrinder:    {models.RuneDeath: 200, models.RuneCosmic: 200},
+	models.StationMeteor:         {models.RuneMoon: 400, models.RuneCosmic: 400},
 }
+
+// ChestBaseTaps is the number of taps a rune chest has without experiments.
+const ChestBaseTaps = 5
 
 var DevourerBaseShards = map[int]int{
 	35: 150, 40: 275, 45: 500, 50: 750, 55: 1000, 60: 1500, 65: 2000, 70: 3250,

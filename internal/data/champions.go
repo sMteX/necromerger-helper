@@ -75,30 +75,35 @@ var Champions = []models.ChampionType{
 		Name:      "Peasant",
 		Threshold: 150_000,
 		Creatures: []models.CreatureID{models.CreatureSkeleton, models.CreatureZombie, models.CreatureMummy},
+		Rune:      models.RuneIce, RunesPerChestTap: 2.2,
 	},
 	{
 		ID:        models.ChampionKnight,
 		Name:      "Knight",
 		Threshold: 200_000,
 		Creatures: []models.CreatureID{models.CreatureEyeMonster, models.CreatureWerewolf},
+		Rune:      models.RunePoison, RunesPerChestTap: 2.2,
 	},
 	{
 		ID:        models.ChampionCleric,
 		Name:      "Cleric",
 		Threshold: 250_000,
 		Creatures: []models.CreatureID{models.CreatureBat, models.CreatureShade},
+		Rune:      models.RuneBlood, RunesPerChestTap: 2.2,
 	},
 	{
 		ID:        models.ChampionPaladin,
 		Name:      "Paladin",
 		Threshold: 200_000,
 		Creatures: []models.CreatureID{models.CreatureBanshee, models.CreatureGhoul, models.CreatureImp},
+		Rune:      models.RuneMoon, RunesPerChestTap: 2.2,
 	},
 	{
 		ID:        models.ChampionRival,
 		Name:      "Rival",
 		Threshold: 100_000,
 		Creatures: []models.CreatureID{models.CreatureAbomination, models.CreatureDemon},
+		Rune:      models.RuneDeath, RunesPerChestTap: 2.6,
 	},
 }
 

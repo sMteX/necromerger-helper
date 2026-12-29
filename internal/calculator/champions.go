@@ -20,6 +20,8 @@ type ChampionEfficiencyInput struct {
 	ManaPerHour     int
 	SlimePerHour    int
 	DarknessPerHour int
+
+	ExtraChestTaps int // from experiments, for the selected champion's chest
 }
 
 type StationEfficiencyResult struct {
@@ -30,10 +32,14 @@ type StationEfficiencyResult struct {
 	ExpectedSummons float64 // per full resource cap, 0 if the cap is unknown
 	SummonsPerHour  float64 // 0 if the production rate is unknown
 	RefillHours     float64 // 0 if the cap or the production rate is unknown
+
+	// runes of the champion's type from its chests
+	ExpectedRunes float64 // per full resource cap
+	RunesPerHour  float64
 }
 
 type ChampionEfficiencyResult struct {
-	Stations []StationEfficiencyResult // sorted by SummonsPerHour, then ExpectedSummons, descending
+	Stations []StationEfficiencyResult // sorted by RunesPerHour, then ExpectedRunes, descending
 }
 
 // pointsPerL2Equiv returns the expected summoning points per L2-part-equivalent
@@ -113,6 +119,8 @@ func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficien
 
 	var results []StationEfficiencyResult
 
+	runesPerSummon := float64(data.ChestBaseTaps+input.ExtraChestTaps) * champion.RunesPerChestTap
+
 	for _, station := range data.SummoningStations {
 		cap, rate := capFor[station.Resource], rateFor[station.Resource]
 
@@ -138,6 +146,8 @@ func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficien
 			if cap > 0 && rate > 0 {
 				result.RefillHours = float64(cap) / float64(rate)
 			}
+			result.ExpectedRunes = result.ExpectedSummons * runesPerSummon
+			result.RunesPerHour = result.SummonsPerHour * runesPerSummon
 			if result.ExpectedSummons > 0 || result.SummonsPerHour > 0 {
 				results = append(results, result)
 			}
@@ -145,10 +155,10 @@ func CalculateChampionEfficiency(input ChampionEfficiencyInput) ChampionEfficien
 	}
 
 	sort.SliceStable(results, func(i, j int) bool {
-		if results[i].SummonsPerHour != results[j].SummonsPerHour {
-			return results[i].SummonsPerHour > results[j].SummonsPerHour
+		if results[i].RunesPerHour != results[j].RunesPerHour {
+			return results[i].RunesPerHour > results[j].RunesPerHour
 		}
-		return results[i].ExpectedSummons > results[j].ExpectedSummons
+		return results[i].ExpectedRunes > results[j].ExpectedRunes
 	})
 
 	return ChampionEfficiencyResult{Stations: results}

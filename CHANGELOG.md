@@ -12,6 +12,8 @@ Entries are grouped by the game version the data reflects.
 - Noted the rest of the 1.82 content in `mechanics/` (not implemented).
 
 ### App
+- Station efficiency: added rune columns and extra chest taps per champion.
+- Added the Meteor's price (400 Moon + 400 Cosmic).
 - Prestige planner: new Endgame tab (F5) to lay out the board and Crate, saved with the plan.
 - Endgame tab: `g` works out the steps to fill the board with the planned Legendaries, with written instructions and done marks. Spare runes are spent on saving work. See `docs/endgame-board-planner.md`.
 - Station efficiency: takes hourly production per resource to show refill times and champions per hour.

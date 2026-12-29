@@ -246,6 +246,9 @@ type ChampionType struct {
 	Name      string
 	Threshold int
 	Creatures []CreatureID
+
+	Rune             RuneType // main rune of the champion's chest
+	RunesPerChestTap float64  // expected amount of the main rune per tap of a normal chest
 }
 
 // CreatureType describes a farmable creature and its summoning point values.

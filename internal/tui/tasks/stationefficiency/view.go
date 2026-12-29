@@ -21,7 +21,7 @@ func (m *Model) View() tea.View {
 
 	help := shared.RenderHelp([]string{
 		shared.Styles.Help.Render("↑ / ↓  change field"),
-		shared.Styles.Help.Render("← / →  change champion"),
+		shared.Styles.Help.Render("← / →  change champion / chest taps"),
 		lipgloss.NewStyle().Foreground(shared.Colors.Good).Render("green") + shared.Styles.Help.Render(" level = hacked"),
 		shared.Styles.Help.Render("esc  main menu"),
 		shared.Styles.Help.Render("q / ctrl+c  exit"),
@@ -56,6 +56,7 @@ func (m *Model) renderInputPanel(summaryWidth, summaryHeight int) string {
 		Height(summaryHeight).
 		Render(lipgloss.JoinVertical(lipgloss.Left,
 			m.renderInput(fieldChampion),
+			m.renderInput(fieldExtraChestTaps),
 			m.renderInput(fieldManaCap),
 			m.renderInput(fieldManaPerHour),
 			m.renderInput(fieldSlimeCap),
@@ -110,7 +111,8 @@ func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
 	if m.result != nil && len(m.result.Stations) > 0 {
 		lines = append(lines, lipgloss.NewStyle().Bold(true).Render(
 			levelColumn.Render("Lvl")+stationColumn.Render("Station")+
-				numberColumn.Render("Per bar")+numberColumn.Render("Refill")+numberColumn.Render("Per hour"),
+				numberColumn.Render("Per bar")+numberColumn.Render("Refill")+numberColumn.Render("Per hour")+
+				numberColumn.Render("Runes/bar")+numberColumn.Render("Runes/h"),
 		))
 		for i, station := range m.result.Stations {
 			// don't really care that far back, maybe not even past top 5
@@ -120,7 +122,9 @@ func (m *Model) renderOutputs(maxWidth, maxHeight int) string {
 			lines = append(lines, renderStation(station)+
 				numberColumn.Render(formatCount(station.ExpectedSummons))+
 				numberColumn.Render(formatHours(station.RefillHours))+
-				numberColumn.Render(formatCount(station.SummonsPerHour)))
+				numberColumn.Render(formatCount(station.SummonsPerHour))+
+				numberColumn.Render(formatCount(station.ExpectedRunes))+
+				numberColumn.Render(formatCount(station.RunesPerHour)))
 		}
 	}
 	if len(lines) == 0 {

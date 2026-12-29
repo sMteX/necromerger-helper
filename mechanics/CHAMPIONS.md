@@ -90,6 +90,18 @@
     - Demons are summoned by tapping Portal (costing Darkness)
 
 ## Station drop tables
+### Meteor (costs Mana, Slime or Darkness)
+- left out of the calculator on purpose: its value is mostly Runelings and depends on the Saucer's color, so it doesn't compare with the other stations
+- the resource depends on the current color of the Crashed Saucer, and tapping the Meteor can change that color
+- the part depends on the color: Mana = Greater Tome (Banshee L2 part), Slime = Crate of Parts (Abomination L2 part), Darkness = Set of Horns (Demon L2 part)
+- Debris is a Runeling L1 part, see [GAME_MECHANICS.md](./GAME_MECHANICS.md)
+
+| Level \ Drop %   | Cost (Mana / Slime / Darkness) | Part by color | Debris |
+|------------------|--------------------------------|---------------|--------|
+| Level 1          | 5000 / 4500 / 4000             | 70%           | 30%    |
+| Level 2          | 6500 / 6000 / 5500             | 50%           | 50%    |
+| Level 2 (hacked) | 8000 / 7500 / 7000             | 30%           | 70%    |
+
 ### Grave (costs Mana)
 
 | Level \ Drop %   | Cost |                         |                        |                      |                      |

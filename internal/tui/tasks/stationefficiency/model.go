@@ -24,6 +24,8 @@ type Model struct {
 	slimePerHour    int
 	darknessPerHour int
 
+	extraChestTaps map[models.ChampionID]int // each champion drops its own chest
+
 	result *calculator.ChampionEfficiencyResult
 }
 
@@ -41,6 +43,7 @@ func (m *Model) recalculate() {
 		ManaPerHour:     m.manaPerHour,
 		SlimePerHour:    m.slimePerHour,
 		DarknessPerHour: m.darknessPerHour,
+		ExtraChestTaps:  m.extraChestTaps[m.selectedChampion],
 	})
 }
 
@@ -65,6 +68,7 @@ func New() *Model {
 	m := &Model{
 		selectedChampion:     models.ChampionPeasant,
 		championSpeedPercent: 100,
+		extraChestTaps:       make(map[models.ChampionID]int),
 		result:               resultPtr,
 		TabModel:             shared.NewTabModel(int(fieldIndexCount)),
 	}
@@ -81,6 +85,19 @@ func New() *Model {
 		Width:          7,
 		CharacterLimit: 7,
 		InitialValue:   string(m.selectedChampion),
+	}
+	m.Fields[fieldExtraChestTaps] = shared.InputField{
+		Label:          "Extra chest taps",
+		Step:           1,
+		Width:          2,
+		CharacterLimit: 2,
+		InitialValue:   "0",
+		Validate: func(s string) error {
+			if s == "" {
+				return nil
+			}
+			return shared.InputValidationIntInRange(0, 99)(s)
+		},
 	}
 	m.Fields[fieldManaCap] = optionalNumberField("Mana cap")
 	m.Fields[fieldManaPerHour] = optionalNumberField("Mana /h")
@@ -105,6 +122,7 @@ type fieldIndex int8
 
 const (
 	fieldChampion fieldIndex = iota
+	fieldExtraChestTaps
 	fieldManaCap
 	fieldManaPerHour
 	fieldSlimeCap
